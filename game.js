@@ -491,11 +491,9 @@
       saveBest(game.best);
     }
     syncHud();
-    if (overlayTitle) overlayTitle.textContent = isVictory ? "ARENA CHAMPION!" : "GAME OVER";
+    if (overlayTitle) overlayTitle.textContent = isVictory ? "VICTORY!" : "GAME OVER";
     if (overlaySubtitle) {
-      overlaySubtitle.textContent = isVictory
-        ? "You conquered all 15 levels of training robots!"
-        : `No chances remaining on Level ${game.level}. Ready for a fresh run?`;
+      overlaySubtitle.textContent = isVictory ? "All 15 levels cleared" : `Level ${game.level} / ${MAX_LEVEL}`;
     }
     if (finalScore) finalScore.textContent = game.score;
     if (finalBots) finalBots.textContent = game.botsDefeated;
@@ -583,11 +581,11 @@
 
     // Pause in menu and allow player to proceed to next level
     setState(STATES.READY);
-    if (overlayTitle) overlayTitle.textContent = `LEVEL ${game.level} COMPLETE!`;
+    if (overlayTitle) overlayTitle.textContent = `LEVEL ${game.level} COMPLETE`;
     if (overlaySubtitle) {
       overlaySubtitle.textContent = isFastClear
-        ? `Target achieved in under 1:30! Speed Bonus +${SPEED_BONUS_POINTS} pts. Next level: 02:00!`
-        : `Target achieved! Level ${game.level + 1} is now unlocked.`;
+        ? `Speed Bonus +${SPEED_BONUS_POINTS} (02:00)`
+        : `Level ${game.level + 1} unlocked`;
     }
     if (finalScore) finalScore.textContent = game.score;
     if (finalBots) finalBots.textContent = game.botsDefeated;
@@ -1391,7 +1389,7 @@
       if (game.state !== STATES.FIGHTING && game.state !== STATES.PAUSED) return;
       setState(STATES.PAUSED);
       if (overlayTitle) overlayTitle.textContent = "LEAVE FIGHT?";
-      if (overlaySubtitle) overlaySubtitle.textContent = "Choose whether to return to the Main Menu or Exit Game.";
+      if (overlaySubtitle) overlaySubtitle.textContent = "";
       if (overlayStats) overlayStats.classList.add("hidden");
       if (panelLevels) panelLevels.classList.add("hidden");
       if (panelInstructions) panelInstructions.classList.add("hidden");
@@ -1421,7 +1419,7 @@
       stopBgm();
       setState(STATES.GAMEOVER);
       if (overlayTitle) overlayTitle.textContent = "GAME EXITED";
-      if (overlaySubtitle) overlaySubtitle.textContent = "Thanks for playing Timed Punch! You can close this tab now.";
+      if (overlaySubtitle) overlaySubtitle.textContent = "";
       if (overlayStats) overlayStats.classList.add("hidden");
       if (btnStart) {
         delete btnStart.dataset.nextLevel;
