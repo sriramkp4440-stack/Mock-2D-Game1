@@ -931,7 +931,7 @@
       "Ready!",
     ];
     const loadTimer = setInterval(() => {
-      progress = Math.min(100, progress + 10);
+      progress = Math.min(100, progress + 4);
       loadingFill.style.width = `${progress}%`;
       const stageIdx = Math.min(stages.length - 1, Math.floor(progress / 25));
       loadingText.textContent = `${stages[stageIdx]} ${progress}%`;
@@ -939,8 +939,8 @@
         clearInterval(loadTimer);
         setTimeout(() => {
           loadingScreen.classList.add("hidden");
-        }, 220);
+        }, 350);
       }
-    }, 55);
+    }, 90);
   }
 })();
