@@ -114,10 +114,13 @@
 
           <div class="menu-buttons">
             <form id="player-customization-form" class="player-customization-form">
-              <label class="customization-field" for="player-name-input">
-                ROBOT NAME
-                <input id="player-name-input" type="text" value="Vettaiyan" maxlength="16" autocomplete="nickname" required />
-              </label>
+              <div class="customization-field">
+                <label for="player-name-input">ROBOT NAME</label>
+                <span class="player-name-control">
+                  <input id="player-name-input" type="text" value="Vettaiyan" maxlength="16" autocomplete="nickname" required />
+                  <button id="btn-reset-name" class="btn-hud" type="button" title="Restore the default robot name">DEFAULT</button>
+                </span>
+              </div>
               <div class="player-name-row">
                 <label class="customization-field" for="player-avatar-select">
                   ROBOT AVATAR

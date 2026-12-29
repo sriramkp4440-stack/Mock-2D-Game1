@@ -441,6 +441,19 @@ kbd {
   gap: 8px;
 }
 
+.player-name-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.player-name-control .btn-hud {
+  padding: 8px;
+  font-size: 10px;
+}
+
 .customization-field input,
 .customization-field select {
   width: 100%;
@@ -713,6 +726,10 @@ kbd {
     grid-column: 1 / -1;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
+  }
+  .player-name-control .btn-hud {
+    padding: 5px 6px;
+    font-size: 9px;
   }
   .customization-field input,
   .customization-field select {

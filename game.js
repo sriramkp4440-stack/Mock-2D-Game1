@@ -45,6 +45,7 @@
   const btnPunchRight = document.getElementById("btn-punch-right");
   const playerCustomizationForm = document.getElementById("player-customization-form");
   const playerNameInput = document.getElementById("player-name-input");
+  const btnResetName = document.getElementById("btn-reset-name");
   const playerAvatarSelect = document.getElementById("player-avatar-select");
   const arenaThemeSelect = document.getElementById("arena-theme-select");
   const playerCustomizationStatus = document.getElementById("player-customization-status");
@@ -1729,6 +1730,20 @@
     arenaThemeSelect &&
     playerCustomizationStatus
   ) {
+    if (btnResetName) {
+      btnResetName.addEventListener("click", () => {
+        game.playerName = DEFAULT_PLAYER_NAME;
+        playerNameInput.value = DEFAULT_PLAYER_NAME;
+        try {
+          localStorage.setItem(PLAYER_NAME_KEY, DEFAULT_PLAYER_NAME);
+          playerCustomizationStatus.textContent = `Robot name restored: ${DEFAULT_PLAYER_NAME}`;
+        } catch {
+          playerCustomizationStatus.textContent =
+            `Robot name set to ${DEFAULT_PLAYER_NAME} for this session; it could not be saved.`;
+        }
+      });
+    }
+
     playerNameInput.addEventListener("keydown", (e) => {
       e.stopPropagation();
     });
@@ -1843,16 +1858,14 @@
 
   if (btnConfirmExit) {
     btnConfirmExit.addEventListener("click", () => {
-      if (panelBack) panelBack.classList.add("hidden");
       game.exited = true;
       stopBgm();
-      setState(STATES.GAMEOVER);
       if (animationFrameId !== null && typeof cancelAnimationFrame === "function") {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
       }
+      document.body.replaceChildren();
       try {
-        window.open("", "_self");
         window.close();
       } catch {
         // The browser may refuse to close a tab it did not open by script.
@@ -1861,7 +1874,7 @@
         try {
           window.location.replace("about:blank");
         } catch {
-          document.body.innerHTML = "";
+          document.documentElement.replaceChildren();
         }
       }
     });
