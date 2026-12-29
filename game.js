@@ -124,6 +124,7 @@
     levelDefeated: 0,
     levelTimeLimit: DEFAULT_LEVEL_TIME,
     levelTimeLeft: DEFAULT_LEVEL_TIME,
+    pausesLeft: 3,
     hp: CONFIG.maxHp,
     spawnTimer: 0.8,
     lastTime: 0,
@@ -286,9 +287,11 @@
       if (nextState === STATES.VICTORY) hudState.classList.add("state-fighting");
     }
     if (btnPause) {
+      const noPauses = nextState === STATES.FIGHTING && game.pausesLeft <= 0;
       btnPause.disabled =
-        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
-      btnPause.textContent = nextState === STATES.PAUSED ? "▶" : "⏸";
+        noPauses || nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
+      btnPause.textContent = nextState === STATES.PAUSED ? "▶" : `⏸ ${game.pausesLeft}`;
+      btnPause.title = `Pause / Resume (P) — ${game.pausesLeft} left`;
     }
     if (nextState === STATES.FIGHTING) {
       startBgm();
@@ -367,14 +370,17 @@
     game.combo = 1;
     game.maxCombo = 1;
     game.botsDefeated = 0;
+    game.pausesLeft = 3;
     startLevel(1, DEFAULT_LEVEL_TIME);
   }
 
   function togglePause() {
     if (game.state === STATES.FIGHTING) {
+      if (game.pausesLeft <= 0) return;
+      game.pausesLeft -= 1;
       setState(STATES.PAUSED);
       if (overlayTitle) overlayTitle.textContent = "PAUSED";
-      if (overlaySubtitle) overlaySubtitle.textContent = "Take a breather. Press P or click Resume to continue.";
+      if (overlaySubtitle) overlaySubtitle.textContent = `Take a breather (${game.pausesLeft} pauses left). Press P or click Resume.`;
       if (overlayStats) overlayStats.classList.add("hidden");
       if (btnStart) btnStart.textContent = "RESUME";
       if (overlay) overlay.classList.remove("hidden");
