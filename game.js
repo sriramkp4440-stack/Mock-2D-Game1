@@ -1637,6 +1637,7 @@
   }
 
   function loop(timestamp) {
+    if (game.exited) return;
     if (!game.lastTime) game.lastTime = timestamp;
     const dt = Math.min(0.05, Math.max(0, (timestamp - game.lastTime) / 1000));
     game.lastTime = timestamp;
@@ -1718,6 +1719,10 @@
     arenaThemeSelect &&
     playerCustomizationStatus
   ) {
+    playerNameInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+    });
+
     playerNameInput.addEventListener("input", () => {
       const playerName = normalizePlayerName(playerNameInput.value);
       if (!playerName) {
@@ -1822,22 +1827,16 @@
   if (btnConfirmExit) {
     btnConfirmExit.addEventListener("click", () => {
       if (panelBack) panelBack.classList.add("hidden");
+      game.exited = true;
       stopBgm();
       setState(STATES.GAMEOVER);
-      if (overlayTitle) overlayTitle.textContent = "GAME EXITED";
-      if (overlaySubtitle) overlaySubtitle.textContent = "";
-      if (overlayStats) overlayStats.classList.add("hidden");
-      if (btnStart) {
-        delete btnStart.dataset.nextLevel;
-        delete btnStart.dataset.nextTime;
-        btnStart.textContent = "RELAUNCH GAME";
-      }
-      if (overlay) overlay.classList.remove("hidden");
       try {
         window.close();
       } catch {
         // Ignore if browser blocks window.close()
       }
+      document.body.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:#e8eefc;font-family:Segoe UI,sans-serif;text-align:center;"><div><h1 style="margin-bottom:8px;">GAME EXITED</h1><p style="color:#8ea0c6;">You can close this tab now.</p></div></div>';
     });
   }
 
