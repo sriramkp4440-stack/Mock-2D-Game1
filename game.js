@@ -393,6 +393,9 @@
     game.botsDefeated = 0;
     game.pausesLeft = 3;
     game.chancesLeft = 2;
+    if (btnStart) btnStart.disabled = false;
+    if (btnLevels) btnLevels.disabled = false;
+    if (btnInstructions) btnInstructions.disabled = false;
     startLevel(1, DEFAULT_LEVEL_TIME);
   }
 
@@ -414,8 +417,17 @@
 
     game.chancesLeft = 0;
     showEndScreen(false);
-    window.alert("Both chances are used. Restarting from Level 1.");
-    resetGame();
+    if (overlayTitle) overlayTitle.textContent = "WARNING: RUN RESTARTING";
+    if (overlaySubtitle) {
+      overlaySubtitle.textContent = "Both chances are used. Starting a fresh run at Level 1 in 3 seconds.";
+    }
+    if (btnStart) {
+      btnStart.textContent = "RESTARTING...";
+      btnStart.disabled = true;
+    }
+    if (btnLevels) btnLevels.disabled = true;
+    if (btnInstructions) btnInstructions.disabled = true;
+    setTimeout(resetGame, 3000);
   }
 
   function togglePause() {

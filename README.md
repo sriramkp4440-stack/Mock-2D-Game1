@@ -11,7 +11,7 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
   - **Bruiser**: Heavy purple armored bot (2 hits) with broad plating.
 - **15 Levels & Fair Progression**:
   - Each level has a fixed target of bots to defeat and a **03:00** time limit.
-  - You get **two chances per run**; the first loss warns you, and the second restarts the game at Level 1.
+  - You get **two chances per run**; the first loss warns you, and after the second loss an in-game warning precedes a Level 1 restart.
   - Clear a level under **1:30** for a **+500 Speed Bonus** and a **02:00** next-level challenge.
 - **HUD State Tracking**: Live Score, Best Score, Combo, Target progress, Level, Timer, HP bar, and Game State (`READY`, `FIGHTING`, `PAUSED`, `GAME OVER`, `VICTORY`).
 - **Audio & Responsive UI**: Web Audio API robotic BGM & SFX toggles, startup loading progress, and responsive layout for mobile, tablet, laptop, and desktop.
