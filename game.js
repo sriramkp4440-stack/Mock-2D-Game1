@@ -212,7 +212,7 @@
   if (arenaThemeSelect) arenaThemeSelect.value = game.arenaTheme;
   if (playerCustomizationStatus) {
     playerCustomizationStatus.textContent =
-      `${game.playerName} • ${AVATAR_LABELS[game.playerAvatar]} • ${ARENA_THEME_LABELS[game.arenaTheme]}`;
+      `Name auto-saves • ${AVATAR_LABELS[game.playerAvatar]} • ${ARENA_THEME_LABELS[game.arenaTheme]}`;
   }
 
   // Web Audio: SFX + Robotic Arcade BGM Sequencer
@@ -1716,6 +1716,22 @@
     arenaThemeSelect &&
     playerCustomizationStatus
   ) {
+    playerNameInput.addEventListener("input", () => {
+      const playerName = normalizePlayerName(playerNameInput.value);
+      if (!playerName) {
+        playerCustomizationStatus.textContent = "Enter a name for your robot.";
+        return;
+      }
+
+      game.playerName = playerName;
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, playerName);
+        playerCustomizationStatus.textContent = `Robot name saved: ${playerName}`;
+      } catch {
+        playerCustomizationStatus.textContent = `Robot name set to ${playerName} for this session; it could not be saved.`;
+      }
+    });
+
     playerCustomizationForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const playerName = normalizePlayerName(playerNameInput.value);
