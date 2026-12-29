@@ -3,12 +3,12 @@
 A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** with live HUD state tracking, synthesized robotic BGM/SFX, and 15 progressively challenging levels.
 
 ## Features
-- **Cyber-Dojo Arena**: Layered neon skyline, pulsing pillars, perspective grid floor, and illuminated strike/perfect zones.
+- **Orbital Coliseum**: A sunset planet, packed arena stands, towering floodlights, plated perspective floor, and illuminated strike/perfect zones.
 - **Unique Player Robot (Mecha-Guardian)** vs **4 Opponent Robot Types**:
-  - **Striker**: Balanced crimson training bot.
-  - **Scout**: Fast orange runner bot.
-  - **Hover**: Floating cyan-violet drone bot.
-  - **Bruiser**: Heavy purple armored bot (2 hits).
+  - **Striker**: Balanced crimson training bot with a reinforced chest plate.
+  - **Scout**: Fast orange runner bot with swept armor fins.
+  - **Hover**: Floating cyan-violet drone with side thrusters.
+  - **Bruiser**: Heavy purple armored bot (2 hits) with broad plating.
 - **15 Levels & Fair Progression**:
   - Each level has a fixed target of bots to defeat and a **03:00** time limit.
   - Clear a level under **1:30** for a **+500 Speed Bonus** and a **02:00** next-level challenge.

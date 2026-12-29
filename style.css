@@ -1,13 +1,13 @@
 :root {
-  --bg: #0b0f1a;
-  --panel: #131b2e;
-  --border: #263354;
-  --text: #e8eefc;
-  --muted: #8ea0c6;
-  --accent: #00e5ff;
-  --gold: #ffcc00;
-  --danger: #ff3b5c;
-  --success: #2ee59d;
+  --bg: #0b1020;
+  --panel: #17182b;
+  --border: #34334b;
+  --text: #f0eadc;
+  --muted: #aaa7b5;
+  --accent: #6ae5d0;
+  --gold: #ffc56e;
+  --danger: #f06561;
+  --success: #70dfad;
 }
 
 * {
@@ -17,7 +17,13 @@
 }
 
 body {
-  background: radial-gradient(circle at top, #16213e 0%, var(--bg) 70%);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% -18%, rgba(128, 69, 84, 0.42), transparent 58%),
+    radial-gradient(circle at 12% 28%, rgba(106, 229, 208, 0.08) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 17%, rgba(255, 197, 110, 0.1) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 64%, rgba(106, 229, 208, 0.06) 0 1px, transparent 2px);
+  background-size: auto, 190px 170px, 230px 210px, 260px 230px;
   color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   min-height: 100vh;
@@ -129,9 +135,9 @@ body {
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  background: #080c16;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid #665264;
+  background: #100d25;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 32px rgba(240, 139, 102, 0.1);
 }
 
 #game-canvas {
