@@ -53,10 +53,10 @@
         </div>
         <div class="hud-item hp-wrap">
           <span class="hud-label">HP</span>
-          <div class="hp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="hp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5">
             <div id="hud-hp-fill" class="hp-fill" style="width: 100%"></div>
           </div>
-          <span id="hud-hp-text" class="hud-value">100</span>
+          <span id="hud-hp-text" class="hud-value">5</span>
         </div>
       </div>
     </header>
@@ -110,6 +110,7 @@
     <!-- On-screen Action Buttons -->
     <div class="action-bar" aria-label="Punch Controls">
       <button id="btn-punch-left" class="btn-action" type="button">◀ PUNCH LEFT (A)</button>
+      <button id="btn-action-pause" class="btn-action btn-action-pause" type="button" disabled>PAUSE (P)</button>
       <button id="btn-punch-right" class="btn-action" type="button">PUNCH RIGHT (D) ▶</button>
     </div>
   </div>

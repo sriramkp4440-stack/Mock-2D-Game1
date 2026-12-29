@@ -30,6 +30,7 @@
   const panelInstructions = document.getElementById("panel-instructions");
   const levelGrid = document.getElementById("level-grid");
   const btnPause = document.getElementById("btn-pause");
+  const btnActionPause = document.getElementById("btn-action-pause");
   const btnBgm = document.getElementById("btn-bgm");
   const btnSound = document.getElementById("btn-sound");
   const btnPunchLeft = document.getElementById("btn-punch-left");
@@ -46,7 +47,7 @@
   const SPEED_BONUS_POINTS = 500;
 
   const CONFIG = {
-    maxHp: 100,
+    maxHp: 5,
     punchCooldown: 0.21,
     punchDuration: 0.14,
     strikeMinDist: 42,
@@ -67,10 +68,10 @@
   };
 
   const BOT_TYPES = {
-    striker: { speedMult: 1.0, hp: 1, damage: 16, points: 100, color: "#ff3b5c" },
-    scout: { speedMult: 1.32, hp: 1, damage: 13, points: 130, color: "#ff8c24" },
-    bruiser: { speedMult: 0.74, hp: 2, damage: 24, points: 200, color: "#b84dff" },
-    hover: { speedMult: 1.14, hp: 1, damage: 15, points: 140, color: "#38bdf8" },
+    striker: { speedMult: 1.0, hp: 1, damage: 1, points: 100, color: "#ff3b5c" },
+    scout: { speedMult: 1.32, hp: 1, damage: 1, points: 130, color: "#ff8c24" },
+    bruiser: { speedMult: 0.74, hp: 2, damage: 1, points: 200, color: "#b84dff" },
+    hover: { speedMult: 1.14, hp: 1, damage: 1, points: 140, color: "#38bdf8" },
   };
 
   const BEST_KEY = "timed_punch_best_v1";
@@ -289,6 +290,11 @@
       btnPause.disabled =
         nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
       btnPause.textContent = nextState === STATES.PAUSED ? "RESUME" : "PAUSE";
+    }
+    if (btnActionPause) {
+      btnActionPause.disabled =
+        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
+      btnActionPause.textContent = nextState === STATES.PAUSED ? "RESUME (P)" : "PAUSE (P)";
     }
     if (nextState === STATES.FIGHTING) {
       startBgm();
@@ -892,6 +898,7 @@
   }
 
   if (btnPause) btnPause.addEventListener("click", togglePause);
+  if (btnActionPause) btnActionPause.addEventListener("click", togglePause);
 
   if (btnBgm) {
     btnBgm.addEventListener("click", () => {
