@@ -1360,7 +1360,7 @@
     let progress = 0;
     const stages = [
       "Initializing Arena...",
-      "Calibrating Mecha-Guardian...",
+      "Calibrating Vettaiyan...",
       "Spawning Training Bots...",
       "Tuning Robotic BGM...",
       "Ready!",

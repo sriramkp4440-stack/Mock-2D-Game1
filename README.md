@@ -4,7 +4,7 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
 
 ## Features
 - **Alien World Arena**: A ringed alien planet, glowing moons, crystal terrain, animated UFOs with pulsing tractor beams, a plated fight floor, and illuminated strike/perfect zones.
-- **Unique Player Robot (Mecha-Guardian)** vs **4 Opponent Robot Types**:
+- **Player Robot (Vettaiyan)** vs **4 Opponent Robot Types**:
   - **Striker**: Balanced crimson training bot with a reinforced chest plate.
   - **Scout**: Fast orange runner bot with swept armor fins.
   - **Hover**: Floating cyan-violet drone with side thrusters.
