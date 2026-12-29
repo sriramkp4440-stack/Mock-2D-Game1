@@ -1325,6 +1325,22 @@
 
     ctx.save();
     ctx.translate(PLAYER_X, FLOOR_Y + bob);
+    ctx.scale(1.16, 1.16);
+
+    // Twin glowing cyber-wings to make player robot distinct
+    ctx.fillStyle = "rgba(0, 229, 255, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(-18, -82);
+    ctx.lineTo(-42, -96);
+    ctx.lineTo(-34, -56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(18, -82);
+    ctx.lineTo(42, -96);
+    ctx.lineTo(34, -56);
+    ctx.closePath();
+    ctx.fill();
 
     if (game.combo >= 3) {
       ctx.strokeStyle = "rgba(255, 204, 0, 0.45)";
