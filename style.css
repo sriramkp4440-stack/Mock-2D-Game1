@@ -411,6 +411,47 @@ kbd {
   gap: 10px;
 }
 
+.player-name-form {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+}
+
+.player-name-form > label {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.player-name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.player-name-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: var(--text);
+  background: rgba(5, 9, 24, 0.82);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+}
+
+.player-name-row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.player-name-status {
+  min-height: 1em;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .menu-secondary {
   display: grid;
   grid-template-columns: 1fr 1fr;

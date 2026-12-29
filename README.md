@@ -1,11 +1,11 @@
-# Timed Punch: Bot Brawl
+# ROBOT PUNCH
 
 A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** with live HUD state tracking, synthesized robotic BGM/SFX, and 15 progressively challenging levels.
 
 ## Features
+- **Custom Robot Identity**: The player robot defaults to **Vettaiyan**. Set a different name from the main menu; it is saved in the browser and shown above the robot in the arena.
 - **Alien World Arena**: A layered nebula sky, twinkling stars, drifting aurora, ringed planet, animated UFOs with tractor beams, and a neon perspective fight floor with clear strike/perfect zones.
-- **Vettaiyan Spotlight**: The player robot has a glowing arena nameplate, with a refreshed glass-and-neon interface built to fit desktop and mobile screens.
-- **Player Robot (Vettaiyan)** vs **4 Opponent Robot Types**:
+- **Player Robot** vs **4 Opponent Robot Types**:
   - **Striker**: Balanced crimson training bot with a reinforced chest plate.
   - **Scout**: Fast orange runner bot with swept armor fins.
   - **Hover**: Floating cyan-violet drone with side thrusters.

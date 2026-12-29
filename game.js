@@ -42,6 +42,9 @@
   const btnSound = document.getElementById("btn-sound");
   const btnPunchLeft = document.getElementById("btn-punch-left");
   const btnPunchRight = document.getElementById("btn-punch-right");
+  const playerNameForm = document.getElementById("player-name-form");
+  const playerNameInput = document.getElementById("player-name-input");
+  const playerNameStatus = document.getElementById("player-name-status");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -84,6 +87,21 @@
 
   const BEST_KEY = "timed_punch_best_v1";
   const UNLOCKED_KEY = "timed_punch_unlocked_v1";
+  const PLAYER_NAME_KEY = "robot_punch_player_name_v1";
+  const DEFAULT_PLAYER_NAME = "Vettaiyan";
+
+  function normalizePlayerName(name) {
+    return Array.from(name.trim()).slice(0, 16).join("");
+  }
+
+  function readPlayerName() {
+    try {
+      const savedName = localStorage.getItem(PLAYER_NAME_KEY);
+      return savedName ? normalizePlayerName(savedName) || DEFAULT_PLAYER_NAME : DEFAULT_PLAYER_NAME;
+    } catch {
+      return DEFAULT_PLAYER_NAME;
+    }
+  }
 
   function readBest() {
     try {
@@ -122,6 +140,7 @@
     state: STATES.READY,
     soundOn: true,
     bgmOn: true,
+    playerName: readPlayerName(),
     score: 0,
     best: readBest(),
     combo: 1,
@@ -150,6 +169,8 @@
       hitFlash: 0,
     },
   };
+  if (playerNameInput) playerNameInput.value = game.playerName;
+  if (playerNameStatus) playerNameStatus.textContent = `Player robot: ${game.playerName}`;
 
   // Web Audio: SFX + Robotic Arcade BGM Sequencer
   let audioCtx = null;
@@ -1089,15 +1110,17 @@
 
     ctx.save();
     ctx.translate(0, -143);
+    const playerName = game.playerName.toUpperCase();
+    ctx.font = "700 9px Segoe UI, sans-serif";
+    const nameplateWidth = Math.max(84, Math.min(148, ctx.measureText(playerName).width + 24));
     ctx.fillStyle = "rgba(7, 15, 31, 0.84)";
     ctx.strokeStyle = "rgba(125, 232, 209, 0.78)";
     ctx.lineWidth = 1;
-    ctx.fillRect(-42, -10, 84, 18);
-    ctx.strokeRect(-42, -10, 84, 18);
+    ctx.fillRect(-nameplateWidth / 2, -10, nameplateWidth, 18);
+    ctx.strokeRect(-nameplateWidth / 2, -10, nameplateWidth, 18);
     ctx.fillStyle = "#a9fff0";
-    ctx.font = "700 9px Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("VETTAIYAN", 0, 2);
+    ctx.fillText(playerName, 0, 2);
     ctx.restore();
 
     ctx.restore();
@@ -1321,6 +1344,27 @@
     });
   }
 
+  if (playerNameForm && playerNameInput && playerNameStatus) {
+    playerNameForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const playerName = normalizePlayerName(playerNameInput.value);
+      if (!playerName) {
+        playerNameStatus.textContent = "Enter a name for your robot.";
+        playerNameInput.focus();
+        return;
+      }
+
+      game.playerName = playerName;
+      playerNameInput.value = playerName;
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, playerName);
+        playerNameStatus.textContent = `Robot name saved: ${playerName}`;
+      } catch {
+        playerNameStatus.textContent = `Robot name set to ${playerName} for this session, but could not be saved.`;
+      }
+    });
+  }
+
   if (btnLevels && panelLevels) {
     btnLevels.addEventListener("click", () => {
       renderLevelGrid();
@@ -1360,10 +1404,10 @@
     btnConfirmMenu.addEventListener("click", () => {
       if (panelBack) panelBack.classList.add("hidden");
       setState(STATES.READY);
-      if (overlayTitle) overlayTitle.textContent = "TIMED PUNCH";
+      if (overlayTitle) overlayTitle.textContent = "ROBOT PUNCH";
       if (overlaySubtitle) {
         overlaySubtitle.textContent =
-          "Training robots are closing in from both sides. Time your punches when they enter the strike zone!";
+          "The arena is yours. Defeat the robot waves, master your timing, and become champion of the alien world.";
       }
       if (btnStart) btnStart.textContent = "START FIGHT";
       if (overlayStats) overlayStats.classList.add("hidden");
@@ -1418,7 +1462,7 @@
     let progress = 0;
     const stages = [
       "Initializing Arena...",
-      "Calibrating Vettaiyan...",
+      `Calibrating ${game.playerName}...`,
       "Spawning Training Bots...",
       "Tuning Robotic BGM...",
       "Ready!",

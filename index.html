@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vettaiyan: Alien World Arena — 2D Arcade</title>
+  <title>ROBOT PUNCH — Alien World Arena</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Game Loading Progress Screen -->
   <div id="loading-screen" class="loading-screen" aria-label="Loading Game">
     <div class="loading-card">
-      <p class="badge-diff">ALIEN WORLD • CHAMPION ARENA</p>
-      <h2>VETTAIYAN</h2>
+      <p class="badge-diff">ALIEN WORLD • ROBOT PUNCH</p>
+      <h2>ROBOT PUNCH</h2>
       <div class="loading-bar-wrap">
         <div id="loading-fill" class="loading-fill" style="width: 0%"></div>
       </div>
@@ -64,13 +64,13 @@
 
     <!-- Main 2D Canvas -->
     <main class="stage-wrap">
-      <canvas id="game-canvas" width="960" height="540" aria-label="Vettaiyan fighting robots in an alien arena"></canvas>
+      <canvas id="game-canvas" width="960" height="540" aria-label="Player robot fighting robots in an alien arena"></canvas>
 
       <!-- Overlay for Start / Pause / Game Over -->
       <div id="overlay" class="overlay">
         <div class="overlay-card">
-          <p class="badge-diff">ALIEN WORLD • CHAMPION ARENA</p>
-          <h1 id="overlay-title">VETTAIYAN</h1>
+          <p class="badge-diff">ALIEN WORLD • ROBOT PUNCH</p>
+          <h1 id="overlay-title">ROBOT PUNCH</h1>
           <p id="overlay-subtitle" class="subtitle">
             The arena is yours. Defeat the robot waves, master your timing, and become champion of the alien world.
           </p>
@@ -112,6 +112,14 @@
           </div>
 
           <div class="menu-buttons">
+            <form id="player-name-form" class="player-name-form">
+              <label for="player-name-input">PLAYER ROBOT NAME</label>
+              <div class="player-name-row">
+                <input id="player-name-input" type="text" value="Vettaiyan" maxlength="16" autocomplete="nickname" required />
+                <button class="btn-hud" type="submit">SAVE NAME</button>
+              </div>
+              <p id="player-name-status" class="player-name-status" aria-live="polite">Default name: Vettaiyan</p>
+            </form>
             <button id="btn-start" class="btn-primary" type="button">START FIGHT</button>
             <div class="menu-secondary">
               <button id="btn-levels" class="btn-hud" type="button">LEVEL SELECTION</button>
