@@ -130,7 +130,6 @@
     unlockedLevel: readUnlocked(),
     levelTarget: 8,
     levelDefeated: 0,
-    levelFailures: 0,
     levelTimeLimit: DEFAULT_LEVEL_TIME,
     levelTimeLeft: DEFAULT_LEVEL_TIME,
     pausesLeft: 3,
@@ -356,16 +355,9 @@
     if (gameShell) gameShell.classList.remove("instructions-open");
   }
 
-  function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME, isRetry = false) {
+  function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME) {
     closeInstructions();
-    if (!isRetry) {
-      game.levelFailures = 0;
-      if (btnStart) {
-        delete btnStart.dataset.retryLevel;
-        delete btnStart.dataset.retryTime;
-      }
-    }
-    if (lvl === 1 && game.state !== STATES.VICTORY && !isRetry) {
+    if (lvl === 1 && game.state !== STATES.VICTORY) {
       game.score = 0;
       game.combo = 1;
       game.maxCombo = 1;
@@ -405,22 +397,25 @@
   }
 
   function failLevel() {
-    if (game.levelFailures > 0) {
+    if (game.chancesLeft > 1) {
+      game.chancesLeft -= 1;
       showEndScreen(false);
+      if (overlayTitle) overlayTitle.textContent = "⚠ WARNING: YOU LOST!";
+      if (overlaySubtitle) {
+        overlaySubtitle.textContent = `Level ${game.level} failed! You have 1 chance left before the game restarts at Level 1.`;
+      }
+      if (btnStart) {
+        btnStart.textContent = `RETRY LEVEL ${game.level}`;
+        btnStart.dataset.nextLevel = String(game.level);
+        btnStart.dataset.nextTime = String(game.levelTimeLimit);
+      }
       return;
     }
 
-    game.levelFailures = 1;
+    game.chancesLeft = 0;
     showEndScreen(false);
-    if (overlayTitle) overlayTitle.textContent = "ONE CHANCE LEFT";
-    if (overlaySubtitle) {
-      overlaySubtitle.textContent = `Level ${game.level} failed. You have one more attempt. Retry this level?`;
-    }
-    if (btnStart) {
-      btnStart.textContent = "RETRY LEVEL";
-      btnStart.dataset.retryLevel = String(game.level);
-      btnStart.dataset.retryTime = String(game.levelTimeLimit);
-    }
+    window.alert("Both chances are used. Restarting from Level 1.");
+    resetGame();
   }
 
   function togglePause() {
@@ -453,30 +448,6 @@
   }
 
   function showEndScreen(isVictory) {
-    if (!isVictory && game.chancesLeft > 0) {
-      game.chancesLeft -= 1;
-      setState(STATES.READY);
-      if (overlayTitle) overlayTitle.textContent = "⚠ WARNING: YOU LOST!";
-      if (overlaySubtitle) {
-        overlaySubtitle.textContent =
-          game.chancesLeft === 1
-            ? `Level ${game.level} failed! You have 1 CHANCE left before Game Over.`
-            : `Level ${game.level} failed! No chances left if you lose again.`;
-      }
-      if (finalScore) finalScore.textContent = game.score;
-      if (finalBots) finalBots.textContent = game.botsDefeated;
-      if (finalCombo) finalCombo.textContent = `x${game.maxCombo}`;
-      if (overlayStats) overlayStats.classList.remove("hidden");
-      if (btnStart) {
-        btnStart.textContent = `RETRY LEVEL ${game.level}`;
-        btnStart.dataset.nextLevel = String(game.level);
-        btnStart.dataset.nextTime = String(DEFAULT_LEVEL_TIME);
-      }
-      if (overlay) overlay.classList.remove("hidden");
-      playTone(180, 0.28, "sawtooth", 0.11);
-      return;
-    }
-
     setState(isVictory ? STATES.VICTORY : STATES.GAMEOVER);
     if (game.score > game.best) {
       game.best = game.score;
@@ -1268,12 +1239,6 @@
     btnStart.addEventListener("click", () => {
       if (game.state === STATES.PAUSED) {
         togglePause();
-      } else if (btnStart.dataset.retryLevel) {
-        const retryLvl = Number(btnStart.dataset.retryLevel);
-        const retryTime = Number(btnStart.dataset.retryTime) || DEFAULT_LEVEL_TIME;
-        delete btnStart.dataset.retryLevel;
-        delete btnStart.dataset.retryTime;
-        startLevel(retryLvl, retryTime, true);
       } else if (btnStart.dataset.nextLevel) {
         const nextLvl = Number(btnStart.dataset.nextLevel);
         const nextTime = Number(btnStart.dataset.nextTime) || DEFAULT_LEVEL_TIME;
