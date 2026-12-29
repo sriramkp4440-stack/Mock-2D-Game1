@@ -288,13 +288,8 @@ kbd {
 
 .action-bar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-.btn-action-pause:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .btn-action {

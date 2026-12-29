@@ -30,7 +30,6 @@
   const panelInstructions = document.getElementById("panel-instructions");
   const levelGrid = document.getElementById("level-grid");
   const btnPause = document.getElementById("btn-pause");
-  const btnActionPause = document.getElementById("btn-action-pause");
   const btnBgm = document.getElementById("btn-bgm");
   const btnSound = document.getElementById("btn-sound");
   const btnPunchLeft = document.getElementById("btn-punch-left");
@@ -289,12 +288,7 @@
     if (btnPause) {
       btnPause.disabled =
         nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
-      btnPause.textContent = nextState === STATES.PAUSED ? "RESUME" : "PAUSE";
-    }
-    if (btnActionPause) {
-      btnActionPause.disabled =
-        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
-      btnActionPause.textContent = nextState === STATES.PAUSED ? "RESUME (P)" : "PAUSE (P)";
+      btnPause.textContent = nextState === STATES.PAUSED ? "▶" : "⏸";
     }
     if (nextState === STATES.FIGHTING) {
       startBgm();
@@ -898,7 +892,6 @@
   }
 
   if (btnPause) btnPause.addEventListener("click", togglePause);
-  if (btnActionPause) btnActionPause.addEventListener("click", togglePause);
 
   if (btnBgm) {
     btnBgm.addEventListener("click", () => {
