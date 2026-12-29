@@ -92,7 +92,7 @@
   const PLAYER_NAME_KEY = "robot_punch_player_name_v1";
   const PLAYER_AVATAR_KEY = "robot_punch_player_avatar_v1";
   const ARENA_THEME_KEY = "robot_punch_arena_theme_v1";
-  const DEFAULT_PLAYER_NAME = "Vettaiyan";
+  const DEFAULT_PLAYER_NAME = "VETTAIYAN";
   const PLAYER_AVATARS = ["vettaiyan", "striker", "scout", "hover", "bruiser"];
   const ARENA_THEMES = ["neon", "cyber", "alien"];
   const AVATAR_LABELS = {
