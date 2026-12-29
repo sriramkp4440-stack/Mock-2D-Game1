@@ -10,6 +10,7 @@
   const hudCombo = document.getElementById("hud-combo");
   const hudState = document.getElementById("hud-state");
   const hudWave = document.getElementById("hud-wave");
+  const hudTimer = document.getElementById("hud-timer");
   const hudBots = document.getElementById("hud-bots");
   const hudHpFill = document.getElementById("hud-hp-fill");
   const hudHpText = document.getElementById("hud-hp-text");
@@ -23,6 +24,11 @@
   const finalBots = document.getElementById("final-bots");
   const finalCombo = document.getElementById("final-combo");
   const btnStart = document.getElementById("btn-start");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const panelLevels = document.getElementById("panel-levels");
+  const panelInstructions = document.getElementById("panel-instructions");
+  const levelGrid = document.getElementById("level-grid");
   const btnPause = document.getElementById("btn-pause");
   const btnBgm = document.getElementById("btn-bgm");
   const btnSound = document.getElementById("btn-sound");
@@ -34,6 +40,10 @@
   const FLOOR_Y = H - 96;
   const PLAYER_X = W / 2;
   const MAX_LEVEL = 15;
+  const DEFAULT_LEVEL_TIME = 180; // 3 minutes
+  const FAST_CLEAR_THRESHOLD = 90; // 1.5 minutes
+  const FAST_NEXT_LEVEL_TIME = 120; // 2 minutes for next level
+  const SPEED_BONUS_POINTS = 500;
 
   const CONFIG = {
     maxHp: 100,
@@ -64,6 +74,7 @@
   };
 
   const BEST_KEY = "timed_punch_best_v1";
+  const UNLOCKED_KEY = "timed_punch_unlocked_v1";
 
   function readBest() {
     try {
@@ -81,6 +92,23 @@
     }
   }
 
+  function readUnlocked() {
+    try {
+      const val = Number(localStorage.getItem(UNLOCKED_KEY) || 1) || 1;
+      return Math.min(MAX_LEVEL, Math.max(1, val));
+    } catch {
+      return 1;
+    }
+  }
+
+  function saveUnlocked(lvl) {
+    try {
+      localStorage.setItem(UNLOCKED_KEY, String(lvl));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   const game = {
     state: STATES.READY,
     soundOn: true,
@@ -91,7 +119,11 @@
     maxCombo: 1,
     botsDefeated: 0,
     level: 1,
-    levelBotsRemaining: 8,
+    unlockedLevel: readUnlocked(),
+    levelTarget: 8,
+    levelDefeated: 0,
+    levelTimeLimit: DEFAULT_LEVEL_TIME,
+    levelTimeLeft: DEFAULT_LEVEL_TIME,
     hp: CONFIG.maxHp,
     spawnTimer: 0.8,
     lastTime: 0,
@@ -145,9 +177,10 @@
     }
   }
 
-  // Driving 16-step cyber-robotic bass & arp loop
-  const BASS_NOTES = [110, 110, 130.81, 110, 146.83, 130.81, 98, 110];
-  const ARP_NOTES = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
+  // Driving 16-step cyber-robotic bass, lead & percussive pulse loop
+  const BASS_NOTES = [110, 110, 220, 110, 130.81, 130.81, 146.83, 98];
+  const ARP_NOTES = [440, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25];
+  const LEAD_NOTES = [880, 0, 783.99, 880, 1046.5, 0, 987.77, 783.99];
 
   function playBgmStep() {
     if (!game.bgmOn || game.state !== STATES.FIGHTING) return;
@@ -155,31 +188,67 @@
     if (!ac) return;
     try {
       const now = ac.currentTime;
+
+      // 1. Driving octave bass
       const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
       const oscBass = ac.createOscillator();
       const gainBass = ac.createGain();
       oscBass.type = "sawtooth";
       oscBass.frequency.setValueAtTime(bassFreq, now);
-      gainBass.gain.setValueAtTime(0.045, now);
-      gainBass.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      gainBass.gain.setValueAtTime(0.05, now);
+      gainBass.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       oscBass.connect(gainBass);
       gainBass.connect(ac.destination);
       oscBass.start(now);
-      oscBass.stop(now + 0.17);
+      oscBass.stop(now + 0.16);
 
+      // 2. Cyber-arp on even steps
       if (bgmStep % 2 === 0) {
         const arpFreq = ARP_NOTES[(bgmStep / 2) % ARP_NOTES.length];
         const oscArp = ac.createOscillator();
         const gainArp = ac.createGain();
         oscArp.type = "triangle";
         oscArp.frequency.setValueAtTime(arpFreq, now);
-        gainArp.gain.setValueAtTime(0.025, now);
-        gainArp.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        gainArp.gain.setValueAtTime(0.03, now);
+        gainArp.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         oscArp.connect(gainArp);
         gainArp.connect(ac.destination);
         oscArp.start(now);
-        oscArp.stop(now + 0.13);
+        oscArp.stop(now + 0.14);
       }
+
+      // 3. Robotic lead melody on every 4th step
+      if (bgmStep % 4 === 0) {
+        const leadFreq = LEAD_NOTES[(bgmStep / 4) % LEAD_NOTES.length];
+        if (leadFreq > 0) {
+          const oscLead = ac.createOscillator();
+          const gainLead = ac.createGain();
+          oscLead.type = "square";
+          oscLead.frequency.setValueAtTime(leadFreq, now);
+          gainLead.gain.setValueAtTime(0.02, now);
+          gainLead.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          oscLead.connect(gainLead);
+          gainLead.connect(ac.destination);
+          oscLead.start(now);
+          oscLead.stop(now + 0.23);
+        }
+      }
+
+      // 4. Kick pulse on beats 0 and 8
+      if (bgmStep % 8 === 0) {
+        const oscKick = ac.createOscillator();
+        const gainKick = ac.createGain();
+        oscKick.type = "sine";
+        oscKick.frequency.setValueAtTime(140, now);
+        oscKick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        gainKick.gain.setValueAtTime(0.08, now);
+        gainKick.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        oscKick.connect(gainKick);
+        gainKick.connect(ac.destination);
+        oscKick.start(now);
+        oscKick.stop(now + 0.13);
+      }
+
       bgmStep = (bgmStep + 1) % 16;
     } catch {
       // Ignore BGM errors
@@ -228,24 +297,53 @@
     }
   }
 
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
   function syncHud() {
     if (hudScore) hudScore.textContent = game.score;
     if (hudBest) hudBest.textContent = game.best;
     if (hudCombo) hudCombo.textContent = `x${game.combo}`;
-    if (hudBots) hudBots.textContent = game.botsDefeated;
+    if (hudBots) hudBots.textContent = `${game.levelDefeated} / ${game.levelTarget}`;
     if (hudWave) hudWave.textContent = `LEVEL ${game.level} / ${MAX_LEVEL}`;
+    if (hudTimer) hudTimer.textContent = `TIME ${formatTime(game.levelTimeLeft)}`;
     const hpPct = Math.max(0, Math.round((game.hp / CONFIG.maxHp) * 100));
     if (hudHpFill) hudHpFill.style.width = `${hpPct}%`;
     if (hudHpText) hudHpText.textContent = game.hp;
   }
 
-  function resetGame() {
-    game.score = 0;
-    game.combo = 1;
-    game.maxCombo = 1;
-    game.botsDefeated = 0;
-    game.level = 1;
-    game.levelBotsRemaining = getBotsForLevel(1);
+  function renderLevelGrid() {
+    if (!levelGrid) return;
+    levelGrid.innerHTML = "";
+    for (let i = 1; i <= MAX_LEVEL; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "level-btn" + (i === game.level ? " active" : "");
+      btn.textContent = i <= game.unlockedLevel ? `L${i}` : `🔒`;
+      btn.disabled = i > game.unlockedLevel;
+      btn.addEventListener("click", () => {
+        startLevel(i, DEFAULT_LEVEL_TIME);
+      });
+      levelGrid.appendChild(btn);
+    }
+  }
+
+  function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME) {
+    if (lvl === 1 && game.state !== STATES.VICTORY) {
+      game.score = 0;
+      game.combo = 1;
+      game.maxCombo = 1;
+      game.botsDefeated = 0;
+    }
+    game.level = lvl;
+    game.levelTarget = getBotsForLevel(lvl);
+    game.levelDefeated = 0;
+    game.levelTimeLimit = timeLimit;
+    game.levelTimeLeft = timeLimit;
     game.hp = CONFIG.maxHp;
     game.spawnTimer = 0.7;
     game.bots = [];
@@ -259,7 +357,17 @@
     setState(STATES.FIGHTING);
     if (overlay) overlay.classList.add("hidden");
     if (overlayStats) overlayStats.classList.add("hidden");
+    if (panelLevels) panelLevels.classList.add("hidden");
+    if (panelInstructions) panelInstructions.classList.add("hidden");
     syncHud();
+  }
+
+  function resetGame() {
+    game.score = 0;
+    game.combo = 1;
+    game.maxCombo = 1;
+    game.botsDefeated = 0;
+    startLevel(1, DEFAULT_LEVEL_TIME);
   }
 
   function togglePause() {
@@ -351,16 +459,44 @@
   }
 
   function advanceLevelIfReady() {
-    if (game.levelBotsRemaining > 0) return;
+    if (game.levelDefeated < game.levelTarget) return;
     if (game.level >= MAX_LEVEL) {
       showEndScreen(true);
       return;
     }
-    game.level += 1;
-    game.levelBotsRemaining = getBotsForLevel(game.level);
-    game.hp = Math.min(CONFIG.maxHp, game.hp + 15);
-    addFloatingText(PLAYER_X, FLOOR_Y - 125, `LEVEL ${game.level}! +15 HP`, "#00e5ff");
-    playTone(523.25, 0.14, "triangle", 0.1);
+    const elapsedOnLevel = game.levelTimeLimit - game.levelTimeLeft;
+    const isFastClear = elapsedOnLevel < FAST_CLEAR_THRESHOLD;
+
+    if (game.level + 1 > game.unlockedLevel) {
+      game.unlockedLevel = game.level + 1;
+      saveUnlocked(game.unlockedLevel);
+    }
+
+    const nextTimeLimit = isFastClear ? FAST_NEXT_LEVEL_TIME : DEFAULT_LEVEL_TIME;
+    if (isFastClear) {
+      game.score += SPEED_BONUS_POINTS;
+    }
+
+    // Pause in menu and allow player to proceed to next level
+    setState(STATES.READY);
+    if (overlayTitle) overlayTitle.textContent = `LEVEL ${game.level} COMPLETE!`;
+    if (overlaySubtitle) {
+      overlaySubtitle.textContent = isFastClear
+        ? `Target achieved in under 1:30! Speed Bonus +${SPEED_BONUS_POINTS} pts. Next level: 02:00!`
+        : `Target achieved! Level ${game.level + 1} is now unlocked.`;
+    }
+    if (finalScore) finalScore.textContent = game.score;
+    if (finalBots) finalBots.textContent = game.botsDefeated;
+    if (finalCombo) finalCombo.textContent = `x${game.maxCombo}`;
+    if (overlayStats) overlayStats.classList.remove("hidden");
+    if (btnStart) {
+      btnStart.textContent = `NEXT LEVEL (L${game.level + 1})`;
+      btnStart.dataset.nextLevel = String(game.level + 1);
+      btnStart.dataset.nextTime = String(nextTimeLimit);
+    }
+    renderLevelGrid();
+    if (overlay) overlay.classList.remove("hidden");
+    playTone(587.33, 0.22, "triangle", 0.11);
   }
 
   function triggerPunch(side) {
@@ -395,7 +531,7 @@
         game.combo = Math.min(12, game.combo + 1);
         game.maxCombo = Math.max(game.maxCombo, game.combo);
         game.botsDefeated += 1;
-        game.levelBotsRemaining -= 1;
+        game.levelDefeated += 1;
 
         addParticles(target.x, target.y - 44, isPerfect ? "#ffcc00" : "#00e5ff", 18);
         addFloatingText(
@@ -424,6 +560,13 @@
   function update(dt) {
     game.elapsed += dt;
     if (game.state !== STATES.FIGHTING) return;
+
+    game.levelTimeLeft = Math.max(0, game.levelTimeLeft - dt);
+    if (hudTimer) hudTimer.textContent = `TIME ${formatTime(game.levelTimeLeft)}`;
+    if (game.levelTimeLeft <= 0) {
+      showEndScreen(false);
+      return;
+    }
 
     if (game.player.cooldown > 0) game.player.cooldown = Math.max(0, game.player.cooldown - dt);
     if (game.player.punchTimer > 0) {
@@ -721,9 +864,30 @@
     btnStart.addEventListener("click", () => {
       if (game.state === STATES.PAUSED) {
         togglePause();
+      } else if (btnStart.dataset.nextLevel) {
+        const nextLvl = Number(btnStart.dataset.nextLevel);
+        const nextTime = Number(btnStart.dataset.nextTime) || DEFAULT_LEVEL_TIME;
+        delete btnStart.dataset.nextLevel;
+        delete btnStart.dataset.nextTime;
+        startLevel(nextLvl, nextTime);
       } else {
         resetGame();
       }
+    });
+  }
+
+  if (btnLevels && panelLevels) {
+    btnLevels.addEventListener("click", () => {
+      renderLevelGrid();
+      panelLevels.classList.toggle("hidden");
+      if (panelInstructions) panelInstructions.classList.add("hidden");
+    });
+  }
+
+  if (btnInstructions && panelInstructions) {
+    btnInstructions.addEventListener("click", () => {
+      panelInstructions.classList.toggle("hidden");
+      if (panelLevels) panelLevels.classList.add("hidden");
     });
   }
 

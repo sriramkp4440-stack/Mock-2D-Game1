@@ -28,6 +28,7 @@
       <div class="hud-center">
         <span id="hud-state" class="state-badge state-ready">READY</span>
         <span id="hud-wave" class="wave-text">LEVEL 1 / 15</span>
+        <span id="hud-timer" class="wave-text">TIME 03:00</span>
         <button id="btn-pause" class="btn-hud" type="button" title="Pause / Resume (P)" disabled>PAUSE</button>
         <button id="btn-bgm" class="btn-hud" type="button" title="Toggle Background Music">BGM: ON</button>
         <button id="btn-sound" class="btn-hud" type="button" title="Toggle Sound Effects">SFX: ON</button>
@@ -35,8 +36,8 @@
 
       <div class="hud-group hud-right">
         <div class="hud-item">
-          <span class="hud-label">BOTS</span>
-          <span id="hud-bots" class="hud-value">0</span>
+          <span class="hud-label">TARGET</span>
+          <span id="hud-bots" class="hud-value">0 / 8</span>
         </div>
         <div class="hud-item hp-wrap">
           <span class="hud-label">HP</span>
@@ -65,7 +66,31 @@
             <div><span>Bots Defeated</span><strong id="final-bots">0</strong></div>
             <div><span>Max Combo</span><strong id="final-combo">x1</strong></div>
           </div>
-          <button id="btn-start" class="btn-primary" type="button">START FIGHT</button>
+
+          <!-- Level Selection Panel -->
+          <div id="panel-levels" class="menu-panel hidden">
+            <p class="panel-title">SELECT LEVEL (1–15)</p>
+            <div id="level-grid" class="level-grid"></div>
+          </div>
+
+          <!-- Game Instructions Panel -->
+          <div id="panel-instructions" class="menu-panel hidden">
+            <p class="panel-title">HOW TO PLAY</p>
+            <ul class="instructions-list">
+              <li><strong>Timing:</strong> Punch when bots enter the cyan/gold strike zone (<code>A</code>/<code>←</code> Left, <code>D</code>/<code>→</code> Right).</li>
+              <li><strong>Target:</strong> Defeat the level's target bots before the <strong>03:00</strong> timer runs out to unlock the next level.</li>
+              <li><strong>Speed Bonus:</strong> Clear a level under <strong>1:30</strong> for <strong>+500 pts</strong> and a <strong>02:00</strong> next-level challenge!</li>
+              <li><strong>Robots:</strong> Striker (1 hit), Scout (fast), Hover (drone), Bruiser (2 hits).</li>
+            </ul>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-start" class="btn-primary" type="button">START FIGHT</button>
+            <div class="menu-secondary">
+              <button id="btn-levels" class="btn-hud" type="button">LEVEL SELECTION</button>
+              <button id="btn-instructions" class="btn-hud" type="button">GAME INSTRUCTIONS</button>
+            </div>
+          </div>
           <div class="controls-hint">
             <span><kbd>A</kbd> / <kbd>←</kbd> Punch Left</span>
             <span><kbd>D</kbd> / <kbd>→</kbd> Punch Right</span>
