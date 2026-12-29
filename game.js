@@ -1178,6 +1178,25 @@
       ) return;
       e.preventDefault();
       togglePause();
+    } else if (key === "backspace") {
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input, textarea, select, [contenteditable='true']")
+      ) return;
+      e.preventDefault();
+      if (gameShell && gameShell.classList.contains("instructions-open")) {
+        closeInstructions();
+      } else if (panelBack && !panelBack.classList.contains("hidden")) {
+        if (btnConfirmCancel) btnConfirmCancel.click();
+      } else if (panelLevels && !panelLevels.classList.contains("hidden")) {
+        panelLevels.classList.add("hidden");
+      } else if (
+        (game.state === STATES.FIGHTING || game.state === STATES.PAUSED) &&
+        btnBack &&
+        !btnBack.disabled
+      ) {
+        btnBack.click();
+      }
     }
   });
 
