@@ -627,100 +627,196 @@
 
   function drawArena() {
     const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    sky.addColorStop(0, "#100d25");
-    sky.addColorStop(0.48, "#282044");
-    sky.addColorStop(1, "#75434b");
+    sky.addColorStop(0, "#080d23");
+    sky.addColorStop(0.52, "#1c2450");
+    sky.addColorStop(1, "#4c3b64");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, FLOOR_Y);
 
     const stars = [
-      [48, 48], [103, 91], [171, 37], [233, 79], [308, 31], [367, 99],
-      [594, 55], [666, 31], [732, 90], [805, 48], [875, 78], [928, 33],
-      [27, 194], [214, 162], [755, 173], [921, 205],
+      [34, 45], [92, 83], [125, 31], [242, 57], [303, 35], [365, 101],
+      [450, 41], [565, 77], [634, 31], [701, 92], [877, 43], [931, 82],
+      [51, 178], [355, 167], [626, 146], [915, 191],
     ];
-    ctx.fillStyle = "#ffe6b5";
     for (const [sx, sy] of stars) {
       ctx.globalAlpha = 0.45 + (Math.sin(game.elapsed * 2 + sx) + 1) * 0.25;
+      ctx.fillStyle = sx % 2 ? "#b3ffe9" : "#ffe6b5";
       ctx.fillRect(sx, sy, 2, 2);
     }
     ctx.globalAlpha = 1;
 
-    const planet = ctx.createRadialGradient(476, 136, 8, 476, 136, 136);
-    planet.addColorStop(0, "#ffd49b");
-    planet.addColorStop(0.7, "#d77878");
-    planet.addColorStop(1, "#793c68");
+    ctx.strokeStyle = "rgba(120, 239, 223, 0.42)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(165, 119, 104, 22, -0.18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const planet = ctx.createRadialGradient(153, 100, 8, 165, 119, 105);
+    planet.addColorStop(0, "#b8ffdf");
+    planet.addColorStop(0.42, "#4db5a8");
+    planet.addColorStop(0.78, "#315d8f");
+    planet.addColorStop(1, "#292951");
     ctx.fillStyle = planet;
     ctx.beginPath();
-    ctx.arc(476, 136, 86, 0, Math.PI * 2);
+    ctx.arc(165, 119, 70, 0, Math.PI * 2);
     ctx.fill();
     ctx.save();
     ctx.beginPath();
-    ctx.arc(476, 136, 86, 0, Math.PI * 2);
+    ctx.arc(165, 119, 70, 0, Math.PI * 2);
     ctx.clip();
-    ctx.strokeStyle = "rgba(255, 226, 190, 0.22)";
-    ctx.lineWidth = 9;
+    ctx.strokeStyle = "rgba(186, 255, 218, 0.2)";
+    ctx.lineWidth = 8;
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
-      ctx.ellipse(476, 112 + i * 19, 92, 6, -0.12, 0, Math.PI * 2);
+      ctx.ellipse(165, 91 + i * 20, 78, 7, -0.1, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
-
-    const stands = ctx.createLinearGradient(0, 190, 0, FLOOR_Y);
-    stands.addColorStop(0, "#3b2945");
-    stands.addColorStop(1, "#18182d");
-    ctx.fillStyle = stands;
+    ctx.strokeStyle = "rgba(174, 255, 227, 0.62)";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(0, 206);
-    ctx.quadraticCurveTo(PLAYER_X, 314, W, 206);
+    ctx.ellipse(165, 119, 104, 22, -0.18, Math.PI * 0.08, Math.PI * 0.92);
+    ctx.stroke();
+
+    const moon = ctx.createRadialGradient(785, 87, 5, 800, 115, 58);
+    moon.addColorStop(0, "#f5edbd");
+    moon.addColorStop(0.55, "#a9cdb6");
+    moon.addColorStop(1, "#6576a2");
+    ctx.fillStyle = moon;
+    ctx.beginPath();
+    ctx.arc(800, 115, 38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(76, 80, 126, 0.28)";
+    ctx.beginPath();
+    ctx.arc(788, 101, 8, 0, Math.PI * 2);
+    ctx.arc(814, 124, 5, 0, Math.PI * 2);
+    ctx.arc(794, 131, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    const aurora = ctx.createLinearGradient(0, 90, 0, 265);
+    aurora.addColorStop(0, "rgba(72, 255, 208, 0)");
+    aurora.addColorStop(0.5, "rgba(72, 255, 208, 0.12)");
+    aurora.addColorStop(1, "rgba(117, 96, 235, 0)");
+    ctx.fillStyle = aurora;
+    ctx.beginPath();
+    ctx.moveTo(0, 220);
+    ctx.bezierCurveTo(220, 90, 410, 260, 610, 142);
+    ctx.bezierCurveTo(760, 70, 850, 150, W, 108);
+    ctx.lineTo(W, 218);
+    ctx.bezierCurveTo(740, 262, 550, 196, 360, 278);
+    ctx.bezierCurveTo(190, 348, 95, 231, 0, 300);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#211d3d";
+    ctx.beginPath();
+    ctx.moveTo(0, 327);
+    ctx.lineTo(0, 300);
+    ctx.lineTo(76, 251);
+    ctx.lineTo(126, 282);
+    ctx.lineTo(216, 226);
+    ctx.lineTo(278, 278);
+    ctx.lineTo(376, 246);
+    ctx.lineTo(448, 291);
+    ctx.lineTo(548, 228);
+    ctx.lineTo(627, 279);
+    ctx.lineTo(731, 236);
+    ctx.lineTo(812, 286);
+    ctx.lineTo(906, 235);
+    ctx.lineTo(W, 275);
     ctx.lineTo(W, FLOOR_Y);
     ctx.lineTo(0, FLOOR_Y);
     ctx.closePath();
     ctx.fill();
 
-    for (let row = 0; row < 5; row++) {
-      const y = 247 + row * 30;
-      ctx.strokeStyle = row % 2 ? "rgba(255, 174, 122, 0.22)" : "rgba(255, 211, 165, 0.15)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.quadraticCurveTo(PLAYER_X, y + 65, W, y);
-      ctx.stroke();
-      for (let x = 14; x < W; x += 26) {
-        const color = (x + row * 17) % 4 === 0 ? "#ffc56e" : "#6ae5d0";
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.28 + ((x * 7 + row * 11) % 5) * 0.08;
-        ctx.fillRect(x, y - 9, 3, 3);
-      }
-    }
-    ctx.globalAlpha = 1;
+    const terrain = ctx.createLinearGradient(0, 295, 0, FLOOR_Y);
+    terrain.addColorStop(0, "#42305f");
+    terrain.addColorStop(0.45, "#26364d");
+    terrain.addColorStop(1, "#172338");
+    ctx.fillStyle = terrain;
+    ctx.beginPath();
+    ctx.moveTo(0, 349);
+    ctx.bezierCurveTo(120, 302, 196, 363, 310, 326);
+    ctx.bezierCurveTo(442, 280, 545, 364, 659, 324);
+    ctx.bezierCurveTo(776, 286, 861, 350, W, 308);
+    ctx.lineTo(W, FLOOR_Y);
+    ctx.lineTo(0, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
 
-    const pulse = 0.58 + Math.sin(game.elapsed * 3) * 0.16;
-    for (const side of [-1, 1]) {
-      const x = side < 0 ? 76 : W - 76;
-      ctx.fillStyle = "#171629";
+    for (const [x, base, height] of [[37, 391, 72], [118, 407, 49], [833, 394, 78], [916, 410, 54]]) {
+      ctx.fillStyle = "#192a3b";
       ctx.beginPath();
-      ctx.moveTo(x - 24, 126);
-      ctx.lineTo(x + 24, 126);
-      ctx.lineTo(x + 13, FLOOR_Y);
-      ctx.lineTo(x - 13, FLOOR_Y);
+      ctx.moveTo(x - 11, base);
+      ctx.lineTo(x - 5, base - height * 0.58);
+      ctx.lineTo(x, base - height);
+      ctx.lineTo(x + 8, base - height * 0.55);
+      ctx.lineTo(x + 13, base);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = `rgba(255, 172, 103, ${pulse})`;
-      ctx.fillRect(x - 3, 137, 6, FLOOR_Y - 137);
-      ctx.fillStyle = "#f6a96b";
-      ctx.fillRect(x - 31, 120, 62, 8);
-      ctx.fillStyle = "#ffe1a3";
-      ctx.fillRect(x - 18, 116, 36, 3);
+      ctx.strokeStyle = "rgba(103, 239, 204, 0.62)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, base - height + 5);
+      ctx.lineTo(x - 5, base - height * 0.58);
+      ctx.lineTo(x - 8, base - 4);
+      ctx.stroke();
+      ctx.fillStyle = "#8fffc9";
+      ctx.beginPath();
+      ctx.arc(x, base - height + 4, 3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    for (const x of [236, 724]) {
-      const beam = ctx.createRadialGradient(x, 177, 4, x, 280, 180);
-      beam.addColorStop(0, "rgba(93, 231, 211, 0.2)");
-      beam.addColorStop(1, "rgba(93, 231, 211, 0)");
+    function drawUfo(baseX, baseY, scale, phase) {
+      const x = baseX + Math.sin(game.elapsed * 0.32 + phase) * 24;
+      const y = baseY + Math.sin(game.elapsed * 1.2 + phase) * 5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const beam = ctx.createLinearGradient(0, 8, 0, 126);
+      beam.addColorStop(0, "rgba(99, 255, 213, 0.18)");
+      beam.addColorStop(1, "rgba(99, 255, 213, 0)");
       ctx.fillStyle = beam;
-      ctx.fillRect(x - 180, 130, 360, FLOOR_Y - 130);
+      ctx.beginPath();
+      ctx.moveTo(-12, 8);
+      ctx.lineTo(-54, 126);
+      ctx.lineTo(54, 126);
+      ctx.lineTo(12, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowColor = "#74ffe1";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 48, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#bac8d1";
+      ctx.beginPath();
+      ctx.ellipse(0, -3, 38, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(121, 255, 223, 0.88)";
+      ctx.beginPath();
+      ctx.ellipse(0, -7, 17, 12, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#17283c";
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 48, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (let light = -2; light <= 2; light++) {
+        ctx.fillStyle = (light + Math.floor(game.elapsed * 5)) % 2 === 0 ? "#b3ff8b" : "#77f6ed";
+        ctx.beginPath();
+        ctx.arc(light * 15, 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
+
+    drawUfo(257, 176, 0.92, 0);
+    drawUfo(727, 207, 0.7, 2.2);
+    drawUfo(500, 119, 0.42, 4.1);
 
     const floor = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
     floor.addColorStop(0, "#25253a");

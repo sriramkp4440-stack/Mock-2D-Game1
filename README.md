@@ -3,7 +3,7 @@
 A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** with live HUD state tracking, synthesized robotic BGM/SFX, and 15 progressively challenging levels.
 
 ## Features
-- **Orbital Coliseum**: A sunset planet, packed arena stands, towering floodlights, plated perspective floor, and illuminated strike/perfect zones.
+- **Alien World Arena**: A ringed alien planet, glowing moons, crystal terrain, animated UFOs with pulsing tractor beams, a plated fight floor, and illuminated strike/perfect zones.
 - **Unique Player Robot (Mecha-Guardian)** vs **4 Opponent Robot Types**:
   - **Striker**: Balanced crimson training bot with a reinforced chest plate.
   - **Scout**: Fast orange runner bot with swept armor fins.
