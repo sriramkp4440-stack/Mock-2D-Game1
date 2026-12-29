@@ -7,6 +7,18 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Game Loading Progress Screen -->
+  <div id="loading-screen" class="loading-screen" aria-label="Loading Game">
+    <div class="loading-card">
+      <p class="badge-diff">INITIALIZING ARENA</p>
+      <h2>TIMED PUNCH</h2>
+      <div class="loading-bar-wrap">
+        <div id="loading-fill" class="loading-fill" style="width: 0%"></div>
+      </div>
+      <p id="loading-text" class="loading-text">Loading assets... 0%</p>
+    </div>
+  </div>
+
   <div class="game-shell">
     <!-- HUD State Tracking -->
     <header class="hud" aria-label="Game HUD">

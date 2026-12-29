@@ -915,4 +915,32 @@
   setState(STATES.READY);
   syncHud();
   requestAnimationFrame(loop);
+
+  // Game Loading Progress
+  const loadingScreen = document.getElementById("loading-screen");
+  const loadingFill = document.getElementById("loading-fill");
+  const loadingText = document.getElementById("loading-text");
+
+  if (loadingScreen && loadingFill && loadingText) {
+    let progress = 0;
+    const stages = [
+      "Initializing Arena...",
+      "Calibrating Mecha-Guardian...",
+      "Spawning Training Bots...",
+      "Tuning Robotic BGM...",
+      "Ready!",
+    ];
+    const loadTimer = setInterval(() => {
+      progress = Math.min(100, progress + 10);
+      loadingFill.style.width = `${progress}%`;
+      const stageIdx = Math.min(stages.length - 1, Math.floor(progress / 25));
+      loadingText.textContent = `${stages[stageIdx]} ${progress}%`;
+      if (progress >= 100) {
+        clearInterval(loadTimer);
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+        }, 220);
+      }
+    }, 55);
+  }
 })();
