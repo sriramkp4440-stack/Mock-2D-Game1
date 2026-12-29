@@ -1852,6 +1852,7 @@
         animationFrameId = null;
       }
       try {
+        window.open("", "_self");
         window.close();
       } catch {
         // The browser may refuse to close a tab it did not open by script.
