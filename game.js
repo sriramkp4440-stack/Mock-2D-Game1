@@ -3,6 +3,8 @@
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  const gameShell = document.querySelector(".game-shell");
+  const overlayCard = document.querySelector(".overlay-card");
 
   // HUD elements
   const hudScore = document.getElementById("hud-score");
@@ -26,6 +28,7 @@
   const btnStart = document.getElementById("btn-start");
   const btnLevels = document.getElementById("btn-levels");
   const btnInstructions = document.getElementById("btn-instructions");
+  const btnInstructionsBack = document.getElementById("btn-instructions-back");
   const panelLevels = document.getElementById("panel-levels");
   const panelInstructions = document.getElementById("panel-instructions");
   const levelGrid = document.getElementById("level-grid");
@@ -335,7 +338,14 @@
     }
   }
 
+  function closeInstructions() {
+    if (panelInstructions) panelInstructions.classList.add("hidden");
+    if (overlayCard) overlayCard.classList.remove("instructions-only");
+    if (gameShell) gameShell.classList.remove("instructions-open");
+  }
+
   function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME) {
+    closeInstructions();
     if (lvl === 1 && game.state !== STATES.VICTORY) {
       game.score = 0;
       game.combo = 1;
@@ -386,6 +396,7 @@
       if (overlay) overlay.classList.remove("hidden");
     } else if (game.state === STATES.PAUSED) {
       setState(STATES.FIGHTING);
+      closeInstructions();
       if (overlay) overlay.classList.add("hidden");
     }
   }
@@ -1168,16 +1179,20 @@
     btnLevels.addEventListener("click", () => {
       renderLevelGrid();
       panelLevels.classList.toggle("hidden");
-      if (panelInstructions) panelInstructions.classList.add("hidden");
+      closeInstructions();
     });
   }
 
   if (btnInstructions && panelInstructions) {
     btnInstructions.addEventListener("click", () => {
-      panelInstructions.classList.toggle("hidden");
+      panelInstructions.classList.remove("hidden");
       if (panelLevels) panelLevels.classList.add("hidden");
+      if (overlayCard) overlayCard.classList.add("instructions-only");
+      if (gameShell) gameShell.classList.add("instructions-open");
     });
   }
+
+  if (btnInstructionsBack) btnInstructionsBack.addEventListener("click", closeInstructions);
 
   if (btnPause) btnPause.addEventListener("click", togglePause);
 

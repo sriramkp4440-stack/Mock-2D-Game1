@@ -52,6 +52,15 @@ body {
   gap: clamp(6px, 1.2vh, 12px);
 }
 
+.game-shell.instructions-open {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.game-shell.instructions-open > .hud,
+.game-shell.instructions-open > .action-bar {
+  display: none;
+}
+
 /* HUD */
 .hud {
   background: var(--panel);
@@ -193,6 +202,33 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.overlay-card.instructions-only {
+  max-width: 560px;
+  text-align: left;
+  gap: 0;
+}
+
+.overlay-card.instructions-only > :not(#panel-instructions) {
+  display: none;
+}
+
+.overlay-card.instructions-only #panel-instructions {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.overlay-card.instructions-only .instructions-list {
+  font-size: 15px;
+  gap: 12px;
+}
+
+.overlay-card.instructions-only #btn-instructions-back {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
 }
 
 .badge-diff {
