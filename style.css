@@ -63,6 +63,12 @@ body {
   grid-template-rows: minmax(0, 1fr);
 }
 
+.game-shell.menu-open {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.game-shell.menu-open > .hud,
+.game-shell.menu-open > .action-bar,
 .game-shell.instructions-open > .hud,
 .game-shell.instructions-open > .action-bar {
   display: none;
@@ -200,7 +206,7 @@ body {
 }
 
 .overlay-card {
-  max-width: 460px;
+  max-width: 440px;
   width: 100%;
   max-height: 100%;
   overflow: hidden;
@@ -782,26 +788,6 @@ kbd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* All-device responsive menu polish */
-.overlay-card {
-  width: min(92vw, 440px);
-  max-height: 100%;
-  overflow: hidden;
-  background: rgba(19, 27, 46, 0.94);
-  border: 1px solid rgba(0, 229, 255, 0.35);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
-  padding: clamp(16px, 3vw, 28px);
-  gap: clamp(10px, 2vw, 14px);
-}
-
-.overlay-card h1 {
-  font-size: clamp(22px, 4vw, 32px);
-}
-
-.btn-primary {
-  box-shadow: 0 6px 22px rgba(0, 229, 255, 0.35);
 }
 
 .stage-wrap {

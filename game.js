@@ -27,6 +27,7 @@
   const finalCombo = document.getElementById("final-combo");
   const btnStart = document.getElementById("btn-start");
   const btnLevels = document.getElementById("btn-levels");
+  const btnLevelsBack = document.getElementById("btn-levels-back");
   const btnInstructions = document.getElementById("btn-instructions");
   const btnInstructionsBack = document.getElementById("btn-instructions-back");
   const panelLevels = document.getElementById("panel-levels");
@@ -93,7 +94,7 @@
   const PLAYER_NAME_KEY = "robot_punch_player_name_v1";
   const PLAYER_AVATAR_KEY = "robot_punch_player_avatar_v1";
   const ARENA_THEME_KEY = "robot_punch_arena_theme_v1";
-  const DEFAULT_PLAYER_NAME = "VETTAIYAN";
+  const DEFAULT_PLAYER_NAME = "Vettaiyan";
   const PLAYER_AVATARS = ["vettaiyan", "striker", "scout", "hover", "bruiser"];
   const ARENA_THEMES = ["neon", "cyber", "alien"];
   const AVATAR_LABELS = {
@@ -118,7 +119,9 @@
       const savedName = localStorage.getItem(PLAYER_NAME_KEY);
       if (!savedName) return DEFAULT_PLAYER_NAME;
       const normalized = normalizePlayerName(savedName);
-      if (!normalized || normalized === "Vettaiyan") return DEFAULT_PLAYER_NAME;
+      if (!normalized || normalized.toLowerCase() === DEFAULT_PLAYER_NAME.toLowerCase()) {
+        return DEFAULT_PLAYER_NAME;
+      }
       return normalized;
     } catch {
       return DEFAULT_PLAYER_NAME;
@@ -383,6 +386,7 @@
 
   function setState(nextState) {
     game.state = nextState;
+    if (gameShell) gameShell.classList.toggle("menu-open", nextState === STATES.READY);
     if (hudState) {
       hudState.textContent =
         nextState === STATES.GAMEOVER ? "GAME OVER" : nextState === STATES.VICTORY ? "VICTORY" : nextState;
@@ -1785,6 +1789,13 @@
         overlayCard.classList.toggle("level-selection-open", !panelLevels.classList.contains("hidden"));
       }
       closeInstructions();
+    });
+  }
+
+  if (btnLevelsBack && panelLevels) {
+    btnLevelsBack.addEventListener("click", () => {
+      panelLevels.classList.add("hidden");
+      if (overlayCard) overlayCard.classList.remove("level-selection-open");
     });
   }
 
