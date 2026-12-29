@@ -3,7 +3,8 @@
 A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** with live HUD state tracking, synthesized robotic BGM/SFX, and 15 progressively challenging levels.
 
 ## Features
-- **Alien World Arena**: A ringed alien planet, glowing moons, crystal terrain, animated UFOs with pulsing tractor beams, a plated fight floor, and illuminated strike/perfect zones.
+- **Alien World Arena**: A layered nebula sky, twinkling stars, drifting aurora, ringed planet, animated UFOs with tractor beams, and a neon perspective fight floor with clear strike/perfect zones.
+- **Vettaiyan Spotlight**: The player robot has a glowing arena nameplate, with a refreshed glass-and-neon interface built to fit desktop and mobile screens.
 - **Player Robot (Vettaiyan)** vs **4 Opponent Robot Types**:
   - **Striker**: Balanced crimson training bot with a reinforced chest plate.
   - **Scout**: Fast orange runner bot with swept armor fins.
@@ -14,7 +15,8 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
   - You get **two chances per run**; the first loss warns you, and after the second loss an in-game warning precedes a Level 1 restart.
   - Clear a level under **1:30** for a **+500 Speed Bonus** and a **02:00** next-level challenge.
 - **HUD State Tracking**: Live Score, Best Score, Combo, Target progress, Level, Timer, HP bar, and Game State (`READY`, `FIGHTING`, `PAUSED`, `GAME OVER`, `VICTORY`).
-- **Audio & Responsive UI**: Web Audio API robotic BGM & SFX toggles, startup loading progress, and responsive layout for mobile, tablet, laptop, and desktop.
+- **Original Synthwave Audio**: A locally synthesized Web Audio soundtrack with bass, chords, arpeggios, melody, and percussion, plus punch SFX. No external audio or image downloads are required.
+- **Responsive UI**: Startup sequence and adaptive layout for mobile, tablet, laptop, and desktop.
 
 ## Controls
 - **Punch Left**: `A`, `←`, tap/click left side, or `PUNCH LEFT (A)` button

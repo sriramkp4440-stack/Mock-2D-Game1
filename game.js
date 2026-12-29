@@ -65,6 +65,7 @@
     minSpawnInterval: 0.58,
     baseBotSpeed: 138,
   };
+  ctx.imageSmoothingEnabled = true;
 
   const STATES = {
     READY: "READY",
@@ -187,10 +188,35 @@
     }
   }
 
-  // Driving 16-step cyber-robotic bass, lead & percussive pulse loop
-  const BASS_NOTES = [110, 110, 220, 110, 130.81, 130.81, 146.83, 98];
-  const ARP_NOTES = [440, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25];
-  const LEAD_NOTES = [880, 0, 783.99, 880, 1046.5, 0, 987.77, 783.99];
+  // An original minor-key synthwave loop generated locally with Web Audio.
+  const BASS_NOTES = [65.41, 65.41, 98, 65.41, 77.78, 77.78, 116.54, 58.27];
+  const ARP_NOTES = [523.25, 622.25, 783.99, 932.33, 783.99, 698.46, 622.25, 783.99];
+  const LEAD_NOTES = [1046.5, 0, 932.33, 783.99, 698.46, 0, 783.99, 932.33];
+  const CHORDS = [
+    [261.63, 311.13, 392],
+    [207.65, 261.63, 311.13],
+    [174.61, 207.65, 261.63],
+    [196, 246.94, 293.66],
+  ];
+
+  function playSynthNote(freq, now, duration, type, volume, attack = 0.012) {
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(type === "sawtooth" ? 900 : 4200, now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 3), now + duration * 0.8);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + attack);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
 
   function playBgmStep() {
     if (!game.bgmOn || game.state !== STATES.FIGHTING) return;
@@ -199,64 +225,42 @@
     try {
       const now = ac.currentTime;
 
-      // 1. Driving octave bass
+      // Syncopated bass line and bright off-beat arpeggio.
       const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
-      const oscBass = ac.createOscillator();
-      const gainBass = ac.createGain();
-      oscBass.type = "sawtooth";
-      oscBass.frequency.setValueAtTime(bassFreq, now);
-      gainBass.gain.setValueAtTime(0.05, now);
-      gainBass.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      oscBass.connect(gainBass);
-      gainBass.connect(ac.destination);
-      oscBass.start(now);
-      oscBass.stop(now + 0.16);
-
-      // 2. Cyber-arp on even steps
+      playSynthNote(bassFreq, now, 0.2, "sawtooth", 0.045);
       if (bgmStep % 2 === 0) {
         const arpFreq = ARP_NOTES[(bgmStep / 2) % ARP_NOTES.length];
-        const oscArp = ac.createOscillator();
-        const gainArp = ac.createGain();
-        oscArp.type = "triangle";
-        oscArp.frequency.setValueAtTime(arpFreq, now);
-        gainArp.gain.setValueAtTime(0.03, now);
-        gainArp.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        oscArp.connect(gainArp);
-        gainArp.connect(ac.destination);
-        oscArp.start(now);
-        oscArp.stop(now + 0.14);
+        playSynthNote(arpFreq, now, 0.16, "triangle", 0.025);
       }
 
-      // 3. Robotic lead melody on every 4th step
+      // Slow chord stabs and a memorable high-register hook.
       if (bgmStep % 4 === 0) {
+        const chord = CHORDS[Math.floor(bgmStep / 4) % CHORDS.length];
+        chord.forEach((freq, index) => playSynthNote(freq, now + index * 0.018, 0.46, "sine", 0.012));
         const leadFreq = LEAD_NOTES[(bgmStep / 4) % LEAD_NOTES.length];
         if (leadFreq > 0) {
-          const oscLead = ac.createOscillator();
-          const gainLead = ac.createGain();
-          oscLead.type = "square";
-          oscLead.frequency.setValueAtTime(leadFreq, now);
-          gainLead.gain.setValueAtTime(0.02, now);
-          gainLead.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          oscLead.connect(gainLead);
-          gainLead.connect(ac.destination);
-          oscLead.start(now);
-          oscLead.stop(now + 0.23);
+          playSynthNote(leadFreq, now, 0.27, "square", 0.012);
         }
       }
 
-      // 4. Kick pulse on beats 0 and 8
+      // Deep kick, snare-like backbeat and a quiet high-frequency tick.
       if (bgmStep % 8 === 0) {
         const oscKick = ac.createOscillator();
         const gainKick = ac.createGain();
         oscKick.type = "sine";
-        oscKick.frequency.setValueAtTime(140, now);
-        oscKick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-        gainKick.gain.setValueAtTime(0.08, now);
-        gainKick.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        oscKick.frequency.setValueAtTime(150, now);
+        oscKick.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+        gainKick.gain.setValueAtTime(0.09, now);
+        gainKick.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         oscKick.connect(gainKick);
         gainKick.connect(ac.destination);
         oscKick.start(now);
-        oscKick.stop(now + 0.13);
+        oscKick.stop(now + 0.16);
+      } else if (bgmStep % 8 === 4) {
+        playSynthNote(180, now, 0.08, "triangle", 0.018);
+      }
+      if (bgmStep % 2 === 1) {
+        playSynthNote(1800, now, 0.035, "square", 0.003);
       }
 
       bgmStep = (bgmStep + 1) % 16;
@@ -269,7 +273,7 @@
     stopBgm();
     if (!game.bgmOn) return;
     ensureAudio();
-    bgmTimer = setInterval(playBgmStep, 185);
+    bgmTimer = setInterval(playBgmStep, 134);
   }
 
   function stopBgm() {
@@ -706,23 +710,45 @@
 
   function drawArena() {
     const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    sky.addColorStop(0, "#080d23");
-    sky.addColorStop(0.52, "#1c2450");
-    sky.addColorStop(1, "#4c3b64");
+    sky.addColorStop(0, "#050817");
+    sky.addColorStop(0.48, "#171b48");
+    sky.addColorStop(1, "#56365f");
     ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    const nebula = ctx.createRadialGradient(510, 204, 12, 510, 204, 390);
+    nebula.addColorStop(0, "rgba(113, 62, 173, 0.22)");
+    nebula.addColorStop(0.58, "rgba(49, 88, 161, 0.12)");
+    nebula.addColorStop(1, "rgba(20, 33, 75, 0)");
+    ctx.fillStyle = nebula;
     ctx.fillRect(0, 0, W, FLOOR_Y);
 
     const stars = [
       [34, 45], [92, 83], [125, 31], [242, 57], [303, 35], [365, 101],
       [450, 41], [565, 77], [634, 31], [701, 92], [877, 43], [931, 82],
-      [51, 178], [355, 167], [626, 146], [915, 191],
+      [51, 178], [355, 167], [626, 146], [915, 191], [204, 133], [276, 188],
+      [413, 125], [491, 86], [546, 171], [684, 49], [754, 154], [862, 117],
+      [48, 112], [324, 145], [592, 40], [744, 32], [895, 168], [152, 202],
+      [473, 194], [809, 75], [943, 143], [229, 96], [393, 70], [657, 194],
     ];
     for (const [sx, sy] of stars) {
-      ctx.globalAlpha = 0.45 + (Math.sin(game.elapsed * 2 + sx) + 1) * 0.25;
+      ctx.globalAlpha = 0.3 + (Math.sin(game.elapsed * 1.8 + sx) + 1) * 0.32;
       ctx.fillStyle = sx % 2 ? "#b3ffe9" : "#ffe6b5";
-      ctx.fillRect(sx, sy, 2, 2);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sx % 3 === 0 ? 1.8 : 1.2, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    ctx.save();
+    ctx.translate(165, 119);
+    ctx.shadowColor = "#7affdf";
+    ctx.shadowBlur = 34;
+    ctx.fillStyle = "rgba(112, 255, 222, 0.08)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 82, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     ctx.strokeStyle = "rgba(120, 239, 223, 0.42)";
     ctx.lineWidth = 5;
@@ -774,16 +800,18 @@
 
     const aurora = ctx.createLinearGradient(0, 90, 0, 265);
     aurora.addColorStop(0, "rgba(72, 255, 208, 0)");
-    aurora.addColorStop(0.5, "rgba(72, 255, 208, 0.12)");
+    aurora.addColorStop(0.42, "rgba(72, 255, 208, 0.17)");
+    aurora.addColorStop(0.72, "rgba(135, 105, 255, 0.1)");
     aurora.addColorStop(1, "rgba(117, 96, 235, 0)");
+    const auroraDrift = Math.sin(game.elapsed * 0.24) * 26;
     ctx.fillStyle = aurora;
     ctx.beginPath();
-    ctx.moveTo(0, 220);
-    ctx.bezierCurveTo(220, 90, 410, 260, 610, 142);
-    ctx.bezierCurveTo(760, 70, 850, 150, W, 108);
+    ctx.moveTo(0, 220 + auroraDrift);
+    ctx.bezierCurveTo(220, 90 - auroraDrift, 410, 260 + auroraDrift, 610, 142);
+    ctx.bezierCurveTo(760, 70 + auroraDrift, 850, 150 - auroraDrift, W, 108);
     ctx.lineTo(W, 218);
-    ctx.bezierCurveTo(740, 262, 550, 196, 360, 278);
-    ctx.bezierCurveTo(190, 348, 95, 231, 0, 300);
+    ctx.bezierCurveTo(740, 262 - auroraDrift, 550, 196 + auroraDrift, 360, 278);
+    ctx.bezierCurveTo(190, 348, 95, 231 - auroraDrift, 0, 300);
     ctx.closePath();
     ctx.fill();
 
@@ -898,16 +926,17 @@
     drawUfo(500, 119, 0.42, 4.1);
 
     const floor = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
-    floor.addColorStop(0, "#25253a");
-    floor.addColorStop(1, "#0b1020");
+    floor.addColorStop(0, "#292943");
+    floor.addColorStop(0.18, "#171b31");
+    floor.addColorStop(1, "#070a17");
     ctx.fillStyle = floor;
     ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
-    ctx.fillStyle = "rgba(255, 181, 119, 0.09)";
+    ctx.fillStyle = "rgba(255, 122, 184, 0.13)";
     ctx.beginPath();
-    ctx.ellipse(PLAYER_X, FLOOR_Y + 22, 380, 42, 0, 0, Math.PI * 2);
+    ctx.ellipse(PLAYER_X, FLOOR_Y + 17, 430, 50, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(135, 226, 214, 0.18)";
+    ctx.strokeStyle = "rgba(119, 239, 236, 0.2)";
     ctx.lineWidth = 1;
     for (let i = -7; i <= 7; i++) {
       ctx.beginPath();
@@ -922,16 +951,32 @@
       ctx.stroke();
     }
 
-    ctx.fillStyle = "#f6a96b";
-    ctx.fillRect(0, FLOOR_Y - 3, W, 3);
-    ctx.fillStyle = `rgba(106, 229, 208, ${0.5 + Math.sin(game.elapsed * 4) * 0.15})`;
-    ctx.fillRect(0, FLOOR_Y, W, 2);
+    ctx.save();
+    ctx.setLineDash([12, 10]);
+    ctx.strokeStyle = "rgba(255, 195, 115, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(PLAYER_X, FLOOR_Y + 23, 188, 31, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#ff9f87";
+    ctx.fillRect(0, FLOOR_Y - 3, W, 2);
+    ctx.fillStyle = `rgba(106, 229, 208, ${0.58 + Math.sin(game.elapsed * 4) * 0.2})`;
+    ctx.fillRect(0, FLOOR_Y, W, 3);
+    const floorGlow = ctx.createLinearGradient(0, FLOOR_Y, 0, FLOOR_Y + 34);
+    floorGlow.addColorStop(0, "rgba(106, 229, 208, 0.16)");
+    floorGlow.addColorStop(1, "rgba(106, 229, 208, 0)");
+    ctx.fillStyle = floorGlow;
+    ctx.fillRect(0, FLOOR_Y, W, 34);
 
     [-1, 1].forEach((side) => {
       const zx = side === -1 ? PLAYER_X - CONFIG.strikeMaxDist : PLAYER_X + CONFIG.strikeMinDist;
       const zw = CONFIG.strikeMaxDist - CONFIG.strikeMinDist;
       ctx.fillStyle = "rgba(106, 229, 208, 0.18)";
       ctx.fillRect(zx, FLOOR_Y - 10, zw, 10);
+      ctx.fillStyle = "rgba(106, 229, 208, 0.08)";
+      ctx.fillRect(zx, FLOOR_Y - 40, zw, 30);
       ctx.fillStyle = "rgba(255, 202, 112, 0.82)";
       ctx.fillRect(
         side === -1 ? PLAYER_X - CONFIG.perfectMaxDist : PLAYER_X + CONFIG.perfectMinDist,
@@ -1041,6 +1086,19 @@
       ctx.lineWidth = 2;
       ctx.stroke();
     }
+
+    ctx.save();
+    ctx.translate(0, -143);
+    ctx.fillStyle = "rgba(7, 15, 31, 0.84)";
+    ctx.strokeStyle = "rgba(125, 232, 209, 0.78)";
+    ctx.lineWidth = 1;
+    ctx.fillRect(-42, -10, 84, 18);
+    ctx.strokeRect(-42, -10, 84, 18);
+    ctx.fillStyle = "#a9fff0";
+    ctx.font = "700 9px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("VETTAIYAN", 0, 2);
+    ctx.restore();
 
     ctx.restore();
   }

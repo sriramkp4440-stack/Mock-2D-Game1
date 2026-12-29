@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timed Punch: Bot Brawl — 2D Arcade</title>
+  <title>Vettaiyan: Alien World Arena — 2D Arcade</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Game Loading Progress Screen -->
   <div id="loading-screen" class="loading-screen" aria-label="Loading Game">
     <div class="loading-card">
-      <p class="badge-diff">INITIALIZING ARENA</p>
-      <h2>TIMED PUNCH</h2>
+      <p class="badge-diff">ALIEN WORLD • CHAMPION ARENA</p>
+      <h2>VETTAIYAN</h2>
       <div class="loading-bar-wrap">
         <div id="loading-fill" class="loading-fill" style="width: 0%"></div>
       </div>
-      <p id="loading-text" class="loading-text">Loading assets... 0%</p>
+      <p id="loading-text" class="loading-text">Tuning arena systems... 0%</p>
     </div>
   </div>
 
@@ -64,15 +64,15 @@
 
     <!-- Main 2D Canvas -->
     <main class="stage-wrap">
-      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <canvas id="game-canvas" width="960" height="540" aria-label="Vettaiyan fighting robots in an alien arena"></canvas>
 
       <!-- Overlay for Start / Pause / Game Over -->
       <div id="overlay" class="overlay">
         <div class="overlay-card">
-          <p class="badge-diff">ARCADE • MEDIUM</p>
-          <h1 id="overlay-title">TIMED PUNCH</h1>
+          <p class="badge-diff">ALIEN WORLD • CHAMPION ARENA</p>
+          <h1 id="overlay-title">VETTAIYAN</h1>
           <p id="overlay-subtitle" class="subtitle">
-            Training robots are closing in from both sides. Time your punches when they enter the strike zone!
+            The arena is yours. Defeat the robot waves, master your timing, and become champion of the alien world.
           </p>
           <div id="overlay-stats" class="overlay-stats hidden">
             <div><span>Final Score</span><strong id="final-score">0</strong></div>
