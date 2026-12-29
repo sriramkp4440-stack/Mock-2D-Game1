@@ -4,7 +4,8 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
 
 ## Features
 - **Custom Robot Identity**: The player robot defaults to **Vettaiyan**. Set a different name from the main menu; it is saved in the browser and shown above the robot in the arena.
-- **Alien World Arena**: A layered nebula sky, twinkling stars, drifting aurora, ringed planet, animated UFOs with tractor beams, and a neon perspective fight floor with clear strike/perfect zones.
+- **Selectable Arena Themes**: Neon Stadium is the default; Cyber City and the original Alien World arena are also available and saved between sessions.
+- **Custom Robot Avatars**: Choose Vettaiyan or one of four opponent robot designs, then set the player's display name from the neon-themed main menu.
 - **Player Robot** vs **4 Opponent Robot Types**:
   - **Striker**: Balanced crimson training bot with a reinforced chest plate.
   - **Scout**: Fast orange runner bot with swept armor fins.

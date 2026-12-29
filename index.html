@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROBOT PUNCH — Alien World Arena</title>
+  <title>ROBOT PUNCH — Neon League</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Game Loading Progress Screen -->
   <div id="loading-screen" class="loading-screen" aria-label="Loading Game">
     <div class="loading-card">
-      <p class="badge-diff">ALIEN WORLD • ROBOT PUNCH</p>
+      <p class="badge-diff">NEON LEAGUE • ROBOT PUNCH</p>
       <h2>ROBOT PUNCH</h2>
       <div class="loading-bar-wrap">
         <div id="loading-fill" class="loading-fill" style="width: 0%"></div>
@@ -64,15 +64,15 @@
 
     <!-- Main 2D Canvas -->
     <main class="stage-wrap">
-      <canvas id="game-canvas" width="960" height="540" aria-label="Player robot fighting robots in an alien arena"></canvas>
+      <canvas id="game-canvas" width="960" height="540" aria-label="Player robot fighting in the Robot Punch arena"></canvas>
 
       <!-- Overlay for Start / Pause / Game Over -->
       <div id="overlay" class="overlay">
         <div class="overlay-card">
-          <p class="badge-diff">ALIEN WORLD • ROBOT PUNCH</p>
+          <p class="badge-diff">NEON LEAGUE • ROBOT PUNCH</p>
           <h1 id="overlay-title">ROBOT PUNCH</h1>
           <p id="overlay-subtitle" class="subtitle">
-            The arena is yours. Defeat the robot waves, master your timing, and become champion of the alien world.
+            Pick your fighter and arena, then punch through the robot waves.
           </p>
           <div id="overlay-stats" class="overlay-stats hidden">
             <div><span>Final Score</span><strong id="final-score">0</strong></div>
@@ -112,13 +112,33 @@
           </div>
 
           <div class="menu-buttons">
-            <form id="player-name-form" class="player-name-form">
-              <label for="player-name-input">PLAYER ROBOT NAME</label>
-              <div class="player-name-row">
+            <form id="player-customization-form" class="player-customization-form">
+              <label class="customization-field" for="player-name-input">
+                ROBOT NAME
                 <input id="player-name-input" type="text" value="Vettaiyan" maxlength="16" autocomplete="nickname" required />
-                <button class="btn-hud" type="submit">SAVE NAME</button>
+              </label>
+              <div class="player-name-row">
+                <label class="customization-field" for="player-avatar-select">
+                  ROBOT AVATAR
+                  <select id="player-avatar-select">
+                    <option value="vettaiyan">Vettaiyan</option>
+                    <option value="striker">Striker</option>
+                    <option value="scout">Scout</option>
+                    <option value="hover">Hover</option>
+                    <option value="bruiser">Bruiser</option>
+                  </select>
+                </label>
+                <label class="customization-field" for="arena-theme-select">
+                  ARENA THEME
+                  <select id="arena-theme-select">
+                    <option value="neon">Neon Stadium</option>
+                    <option value="cyber">Cyber City</option>
+                    <option value="alien">Alien World</option>
+                  </select>
+                </label>
               </div>
-              <p id="player-name-status" class="player-name-status" aria-live="polite">Default name: Vettaiyan</p>
+              <button class="btn-hud" type="submit">APPLY LOOK</button>
+              <p id="player-customization-status" class="player-name-status" aria-live="polite">Vettaiyan • Neon Stadium</p>
             </form>
             <button id="btn-start" class="btn-primary" type="button">START FIGHT</button>
             <div class="menu-secondary">

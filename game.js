@@ -42,9 +42,11 @@
   const btnSound = document.getElementById("btn-sound");
   const btnPunchLeft = document.getElementById("btn-punch-left");
   const btnPunchRight = document.getElementById("btn-punch-right");
-  const playerNameForm = document.getElementById("player-name-form");
+  const playerCustomizationForm = document.getElementById("player-customization-form");
   const playerNameInput = document.getElementById("player-name-input");
-  const playerNameStatus = document.getElementById("player-name-status");
+  const playerAvatarSelect = document.getElementById("player-avatar-select");
+  const arenaThemeSelect = document.getElementById("arena-theme-select");
+  const playerCustomizationStatus = document.getElementById("player-customization-status");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -88,7 +90,23 @@
   const BEST_KEY = "timed_punch_best_v1";
   const UNLOCKED_KEY = "timed_punch_unlocked_v1";
   const PLAYER_NAME_KEY = "robot_punch_player_name_v1";
+  const PLAYER_AVATAR_KEY = "robot_punch_player_avatar_v1";
+  const ARENA_THEME_KEY = "robot_punch_arena_theme_v1";
   const DEFAULT_PLAYER_NAME = "Vettaiyan";
+  const PLAYER_AVATARS = ["vettaiyan", "striker", "scout", "hover", "bruiser"];
+  const ARENA_THEMES = ["neon", "cyber", "alien"];
+  const AVATAR_LABELS = {
+    vettaiyan: "Vettaiyan",
+    striker: "Striker",
+    scout: "Scout",
+    hover: "Hover",
+    bruiser: "Bruiser",
+  };
+  const ARENA_THEME_LABELS = {
+    neon: "Neon Stadium",
+    cyber: "Cyber City",
+    alien: "Alien World",
+  };
 
   function normalizePlayerName(name) {
     return Array.from(name.trim()).slice(0, 16).join("");
@@ -100,6 +118,15 @@
       return savedName ? normalizePlayerName(savedName) || DEFAULT_PLAYER_NAME : DEFAULT_PLAYER_NAME;
     } catch {
       return DEFAULT_PLAYER_NAME;
+    }
+  }
+
+  function readPreference(key, allowedValues, fallback) {
+    try {
+      const saved = localStorage.getItem(key);
+      return allowedValues.includes(saved) ? saved : fallback;
+    } catch {
+      return fallback;
     }
   }
 
@@ -141,6 +168,8 @@
     soundOn: true,
     bgmOn: true,
     playerName: readPlayerName(),
+    playerAvatar: readPreference(PLAYER_AVATAR_KEY, PLAYER_AVATARS, "vettaiyan"),
+    arenaTheme: readPreference(ARENA_THEME_KEY, ARENA_THEMES, "neon"),
     score: 0,
     best: readBest(),
     combo: 1,
@@ -170,7 +199,12 @@
     },
   };
   if (playerNameInput) playerNameInput.value = game.playerName;
-  if (playerNameStatus) playerNameStatus.textContent = `Player robot: ${game.playerName}`;
+  if (playerAvatarSelect) playerAvatarSelect.value = game.playerAvatar;
+  if (arenaThemeSelect) arenaThemeSelect.value = game.arenaTheme;
+  if (playerCustomizationStatus) {
+    playerCustomizationStatus.textContent =
+      `${game.playerName} • ${AVATAR_LABELS[game.playerAvatar]} • ${ARENA_THEME_LABELS[game.arenaTheme]}`;
+  }
 
   // Web Audio: SFX + Robotic Arcade BGM Sequencer
   let audioCtx = null;
@@ -753,7 +787,7 @@
     game.floatingTexts = game.floatingTexts.filter((t) => t.life > 0);
   }
 
-  function drawArena() {
+  function drawAlienArena() {
     const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
     sky.addColorStop(0, "#050817");
     sky.addColorStop(0.48, "#171b48");
@@ -1037,9 +1071,219 @@
     });
   }
 
+  function drawThemeFloor(colors) {
+    const floor = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
+    floor.addColorStop(0, colors.floorTop);
+    floor.addColorStop(1, colors.floorBottom);
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+
+    ctx.fillStyle = colors.floorGlow;
+    ctx.beginPath();
+    ctx.ellipse(PLAYER_X, FLOOR_Y + 18, 430, 50, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    for (let i = -7; i <= 7; i++) {
+      ctx.beginPath();
+      ctx.moveTo(PLAYER_X + i * 52, FLOOR_Y);
+      ctx.lineTo(PLAYER_X + i * 126, H);
+      ctx.stroke();
+    }
+    for (let y = FLOOR_Y + 14; y < H; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = colors.horizon;
+    ctx.fillRect(0, FLOOR_Y - 3, W, 3);
+    ctx.fillStyle = colors.zone;
+    ctx.fillRect(0, FLOOR_Y, W, 2);
+    [-1, 1].forEach((side) => {
+      const zoneX = side === -1 ? PLAYER_X - CONFIG.strikeMaxDist : PLAYER_X + CONFIG.strikeMinDist;
+      const zoneWidth = CONFIG.strikeMaxDist - CONFIG.strikeMinDist;
+      ctx.fillStyle = colors.zone;
+      ctx.fillRect(zoneX, FLOOR_Y - 30, zoneWidth, 30);
+      ctx.fillStyle = colors.perfect;
+      ctx.fillRect(
+        side === -1 ? PLAYER_X - CONFIG.perfectMaxDist : PLAYER_X + CONFIG.perfectMinDist,
+        FLOOR_Y - 12,
+        CONFIG.perfectMaxDist - CONFIG.perfectMinDist,
+        3
+      );
+      ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+      for (let mark = 0; mark < 4; mark++) {
+        ctx.fillRect(zoneX + 9 + mark * 16, FLOOR_Y - 7, 7, 2);
+      }
+    });
+  }
+
+  function drawNeonArena() {
+    const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    sky.addColorStop(0, "#080b20");
+    sky.addColorStop(0.58, "#20224f");
+    sky.addColorStop(1, "#804478");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    const centerGlow = ctx.createRadialGradient(PLAYER_X, 245, 12, PLAYER_X, 245, 360);
+    centerGlow.addColorStop(0, "rgba(255, 92, 178, 0.28)");
+    centerGlow.addColorStop(0.62, "rgba(95, 89, 234, 0.13)");
+    centerGlow.addColorStop(1, "rgba(13, 16, 43, 0)");
+    ctx.fillStyle = centerGlow;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    for (const [x, width, height] of [[0, 112, 124], [128, 74, 81], [216, 92, 116], [652, 84, 105], [748, 90, 75], [854, 106, 132]]) {
+      ctx.fillStyle = "#10152d";
+      ctx.fillRect(x, FLOOR_Y - height, width, height);
+      ctx.fillStyle = "rgba(142, 135, 255, 0.3)";
+      ctx.fillRect(x, FLOOR_Y - height, width, 3);
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < Math.floor(width / 20); col++) {
+          ctx.fillStyle = (row + col) % 3 === 0 ? "rgba(255, 112, 198, 0.72)" : "rgba(88, 224, 255, 0.38)";
+          ctx.fillRect(x + 8 + col * 20, FLOOR_Y - height + 12 + row * 15, 8, 4);
+        }
+      }
+    }
+
+    for (let arch = 0; arch < 5; arch++) {
+      ctx.strokeStyle = arch % 2 === 0 ? "rgba(94, 236, 255, 0.3)" : "rgba(255, 113, 207, 0.24)";
+      ctx.lineWidth = arch === 0 ? 4 : 2;
+      ctx.beginPath();
+      ctx.ellipse(PLAYER_X, 253, 118 + arch * 50, 82 + arch * 27, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.shadowColor = "#8ff9ff";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "#c8ffff";
+    ctx.font = "700 14px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("NEON LEAGUE", PLAYER_X, 91);
+    ctx.restore();
+
+    for (const [x, color] of [[65, "#56e9ff"], [895, "#ff6dcb"]]) {
+      const beam = ctx.createLinearGradient(x, 30, PLAYER_X, FLOOR_Y);
+      beam.addColorStop(0, `${color}66`);
+      beam.addColorStop(1, `${color}00`);
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, 30);
+      ctx.lineTo(x + 9, 30);
+      ctx.lineTo(x + (PLAYER_X - x) * 0.28, FLOOR_Y);
+      ctx.lineTo(x + (PLAYER_X - x) * 0.72, FLOOR_Y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    drawThemeFloor({
+      floorTop: "#272341",
+      floorBottom: "#090d1d",
+      floorGlow: "rgba(255, 84, 196, 0.13)",
+      grid: "rgba(104, 221, 255, 0.2)",
+      horizon: "#ff75c7",
+      zone: "rgba(91, 222, 255, 0.18)",
+      perfect: "rgba(255, 218, 120, 0.9)",
+    });
+  }
+
+  function drawCyberArena() {
+    const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    sky.addColorStop(0, "#050f20");
+    sky.addColorStop(0.58, "#0b3450");
+    sky.addColorStop(1, "#18566a");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    const haze = ctx.createRadialGradient(PLAYER_X, 250, 12, PLAYER_X, 250, 360);
+    haze.addColorStop(0, "rgba(37, 235, 206, 0.2)");
+    haze.addColorStop(0.62, "rgba(23, 112, 166, 0.12)");
+    haze.addColorStop(1, "rgba(5, 15, 33, 0)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    const towers = [
+      [0, 90, 182], [96, 95, 126], [198, 76, 158], [282, 105, 99],
+      [574, 104, 112], [687, 78, 162], [774, 90, 128], [872, 88, 190],
+    ];
+    for (const [x, width, height] of towers) {
+      ctx.fillStyle = "#081a30";
+      ctx.fillRect(x, FLOOR_Y - height, width, height);
+      ctx.strokeStyle = "rgba(63, 241, 220, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 3, FLOOR_Y - height + 3, width - 6, height - 3);
+      for (let row = 0; row < Math.floor(height / 18); row++) {
+        for (let col = 0; col < Math.floor(width / 17); col++) {
+          ctx.fillStyle = (row + col) % 4 === 0 ? "rgba(255, 190, 91, 0.72)" : "rgba(59, 229, 218, 0.4)";
+          ctx.fillRect(x + 9 + col * 17, FLOOR_Y - height + 10 + row * 18, 6, 8);
+        }
+      }
+    }
+
+    ctx.fillStyle = "#0a2038";
+    ctx.fillRect(0, FLOOR_Y - 78, W, 10);
+    ctx.fillStyle = "rgba(49, 255, 229, 0.72)";
+    ctx.fillRect(0, FLOOR_Y - 68, W, 3);
+    ctx.strokeStyle = "rgba(112, 255, 220, 0.56)";
+    ctx.lineWidth = 2;
+    for (let x = 25; x < W; x += 68) {
+      ctx.beginPath();
+      ctx.moveTo(x, FLOOR_Y - 78);
+      ctx.lineTo(x + 18, FLOOR_Y - 96);
+      ctx.lineTo(x + 44, FLOOR_Y - 96);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(80, 255, 217, 0.8)";
+    ctx.font = "700 12px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("ROBOT PUNCH // SECTOR 09", PLAYER_X, 67);
+
+    drawThemeFloor({
+      floorTop: "#163343",
+      floorBottom: "#06101e",
+      floorGlow: "rgba(37, 235, 206, 0.14)",
+      grid: "rgba(77, 255, 221, 0.19)",
+      horizon: "#37f0d2",
+      zone: "rgba(46, 232, 210, 0.17)",
+      perfect: "rgba(255, 193, 91, 0.9)",
+    });
+  }
+
+  function drawArena() {
+    const isMenu = game.state !== STATES.FIGHTING && game.state !== STATES.PAUSED;
+    const theme = isMenu ? "neon" : game.arenaTheme;
+    if (theme === "alien") drawAlienArena();
+    else if (theme === "cyber") drawCyberArena();
+    else drawNeonArena();
+  }
+
   function drawPlayerRobot() {
     const hit = game.player.hitFlash > 0;
     const bob = Math.sin(game.elapsed * 5.5) * 2.5;
+    if (game.playerAvatar !== "vettaiyan") {
+      const avatar = BOT_TYPES[game.playerAvatar];
+      if (avatar) {
+        drawOpponentBot({
+          type: game.playerAvatar,
+          x: PLAYER_X,
+          y: FLOOR_Y + bob,
+          side: game.player.facing,
+          color: avatar.color,
+          windup: false,
+          bobPhase: 1,
+          playerControlled: true,
+          punchSide: game.player.punchSide,
+        });
+        drawPlayerNameplate();
+        return;
+      }
+    }
+
     ctx.save();
     ctx.translate(PLAYER_X, FLOOR_Y + bob);
 
@@ -1132,8 +1376,15 @@
       ctx.stroke();
     }
 
+    ctx.restore();
+    drawPlayerNameplate();
+  }
+
+  function drawPlayerNameplate() {
+    const avatarOffsets = { vettaiyan: 143, striker: 120, scout: 113, hover: 106, bruiser: 130 };
+    const offset = avatarOffsets[game.playerAvatar] || avatarOffsets.vettaiyan;
     ctx.save();
-    ctx.translate(0, -143);
+    ctx.translate(PLAYER_X, FLOOR_Y - offset);
     const playerName = game.playerName.toUpperCase();
     ctx.font = "700 9px Segoe UI, sans-serif";
     const nameplateWidth = Math.max(84, Math.min(148, ctx.measureText(playerName).width + 24));
@@ -1145,8 +1396,6 @@
     ctx.fillStyle = "#a9fff0";
     ctx.textAlign = "center";
     ctx.fillText(playerName, 0, 2);
-    ctx.restore();
-
     ctx.restore();
   }
 
@@ -1267,6 +1516,16 @@
       }
     }
 
+    if (bot.playerControlled && bot.punchSide !== 0) {
+      const punchX = bot.punchSide === 1 ? 10 : -42;
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(punchX, -57, 32, 10);
+      ctx.fillStyle = "#fff0bc";
+      ctx.beginPath();
+      ctx.arc(punchX + (bot.punchSide === 1 ? 34 : -2), -52, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -1369,23 +1628,41 @@
     });
   }
 
-  if (playerNameForm && playerNameInput && playerNameStatus) {
-    playerNameForm.addEventListener("submit", (event) => {
+  if (
+    playerCustomizationForm &&
+    playerNameInput &&
+    playerAvatarSelect &&
+    arenaThemeSelect &&
+    playerCustomizationStatus
+  ) {
+    playerCustomizationForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const playerName = normalizePlayerName(playerNameInput.value);
       if (!playerName) {
-        playerNameStatus.textContent = "Enter a name for your robot.";
+        playerCustomizationStatus.textContent = "Enter a name for your robot.";
         playerNameInput.focus();
         return;
       }
 
+      const playerAvatar = playerAvatarSelect.value;
+      const arenaTheme = arenaThemeSelect.value;
+      if (!PLAYER_AVATARS.includes(playerAvatar) || !ARENA_THEMES.includes(arenaTheme)) {
+        playerCustomizationStatus.textContent = "Choose a valid avatar and arena theme.";
+        return;
+      }
+
       game.playerName = playerName;
+      game.playerAvatar = playerAvatar;
+      game.arenaTheme = arenaTheme;
       playerNameInput.value = playerName;
       try {
         localStorage.setItem(PLAYER_NAME_KEY, playerName);
-        playerNameStatus.textContent = `Robot name saved: ${playerName}`;
+        localStorage.setItem(PLAYER_AVATAR_KEY, playerAvatar);
+        localStorage.setItem(ARENA_THEME_KEY, arenaTheme);
+        playerCustomizationStatus.textContent =
+          `Saved: ${playerName} • ${AVATAR_LABELS[game.playerAvatar]} • ${ARENA_THEME_LABELS[game.arenaTheme]}`;
       } catch {
-        playerNameStatus.textContent = `Robot name set to ${playerName} for this session, but could not be saved.`;
+        playerCustomizationStatus.textContent = "Look applied for this session, but preferences could not be saved.";
       }
     });
   }
@@ -1435,8 +1712,7 @@
       setState(STATES.READY);
       if (overlayTitle) overlayTitle.textContent = "ROBOT PUNCH";
       if (overlaySubtitle) {
-        overlaySubtitle.textContent =
-          "The arena is yours. Defeat the robot waves, master your timing, and become champion of the alien world.";
+        overlaySubtitle.textContent = "Pick your fighter and arena, then punch through the robot waves.";
       }
       if (btnStart) btnStart.textContent = "START FIGHT";
       if (overlayStats) overlayStats.classList.add("hidden");
