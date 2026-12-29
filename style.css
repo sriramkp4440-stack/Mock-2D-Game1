@@ -787,8 +787,8 @@ kbd {
 /* All-device responsive menu polish */
 .overlay-card {
   width: min(92vw, 440px);
-  max-height: 85dvh;
-  overflow-y: auto;
+  max-height: 100%;
+  overflow: hidden;
   background: rgba(19, 27, 46, 0.94);
   border: 1px solid rgba(0, 229, 255, 0.35);
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);

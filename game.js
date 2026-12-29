@@ -165,6 +165,7 @@
 
   const game = {
     state: STATES.READY,
+    exited: false,
     soundOn: true,
     bgmOn: true,
     playerName: readPlayerName(),
@@ -1644,7 +1645,7 @@
 
     update(dt);
     draw();
-    requestAnimationFrame(loop);
+    animationFrameId = requestAnimationFrame(loop);
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1830,13 +1831,22 @@
       game.exited = true;
       stopBgm();
       setState(STATES.GAMEOVER);
+      if (animationFrameId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
       try {
         window.close();
       } catch {
-        // Ignore if browser blocks window.close()
+        // The browser may refuse to close a tab it did not open by script.
       }
-      document.body.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:#e8eefc;font-family:Segoe UI,sans-serif;text-align:center;"><div><h1 style="margin-bottom:8px;">GAME EXITED</h1><p style="color:#8ea0c6;">You can close this tab now.</p></div></div>';
+      if (!window.closed) {
+        try {
+          window.location.replace("about:blank");
+        } catch {
+          document.body.innerHTML = "";
+        }
+      }
     });
   }
 
@@ -1869,7 +1879,7 @@
 
   setState(STATES.READY);
   syncHud();
-  requestAnimationFrame(loop);
+  let animationFrameId = requestAnimationFrame(loop);
 
   // Game Loading Progress
   const loadingScreen = document.getElementById("loading-screen");
