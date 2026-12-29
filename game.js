@@ -290,11 +290,12 @@
       if (nextState === STATES.VICTORY) hudState.classList.add("state-fighting");
     }
     if (btnPause) {
-      const noPauses = nextState === STATES.FIGHTING && game.pausesLeft <= 0;
       btnPause.disabled =
-        noPauses || nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
+        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
       btnPause.textContent = nextState === STATES.PAUSED ? "▶" : `⏸ ${game.pausesLeft}`;
-      btnPause.title = `Pause / Resume (P) — ${game.pausesLeft} left`;
+      btnPause.title = game.pausesLeft > 0
+        ? `Pause / Resume (P / Enter) — ${game.pausesLeft} left`
+        : "Next pause restarts this level";
     }
     if (nextState === STATES.FIGHTING) {
       startBgm();
@@ -386,11 +387,23 @@
 
   function togglePause() {
     if (game.state === STATES.FIGHTING) {
-      if (game.pausesLeft <= 0) return;
+      if (game.pausesLeft <= 0) {
+        const level = game.level;
+        const timeLimit = game.levelTimeLimit;
+        window.alert(`Pause limit reached. Level ${level} will restart.`);
+        game.pausesLeft = 3;
+        game.combo = 1;
+        startLevel(level, timeLimit);
+        return;
+      }
       game.pausesLeft -= 1;
       setState(STATES.PAUSED);
       if (overlayTitle) overlayTitle.textContent = "PAUSED";
-      if (overlaySubtitle) overlaySubtitle.textContent = `Take a breather (${game.pausesLeft} pauses left). Press P or click Resume.`;
+      if (overlaySubtitle) {
+        overlaySubtitle.textContent = game.pausesLeft > 0
+          ? `Take a breather (${game.pausesLeft} pauses left). Press P/Enter or click Resume.`
+          : "No pauses left. Pausing again restarts this level. Press P/Enter or click Resume.";
+      }
       if (overlayStats) overlayStats.classList.add("hidden");
       if (btnStart) btnStart.textContent = "RESUME";
       if (overlay) overlay.classList.remove("hidden");
@@ -1141,13 +1154,20 @@
 
   window.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
+    if (e.repeat) return;
     if (key === "a" || e.key === "ArrowLeft") {
       e.preventDefault();
       triggerPunch(-1);
     } else if (key === "d" || e.key === "ArrowRight") {
       e.preventDefault();
       triggerPunch(1);
-    } else if (key === "p") {
+    } else if (key === "p" || key === "enter") {
+      if (
+        key === "enter" &&
+        e.target instanceof Element &&
+        e.target.closest("button, input, textarea, select, [contenteditable='true']")
+      ) return;
+      e.preventDefault();
       togglePause();
     }
   });

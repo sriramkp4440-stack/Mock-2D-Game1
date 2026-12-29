@@ -18,4 +18,4 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
 ## Controls
 - **Punch Left**: `A`, `←`, tap/click left side, or `PUNCH LEFT (A)` button
 - **Punch Right**: `D`, `→`, tap/click right side, or `PUNCH RIGHT (D)` button
-- **Pause / Resume**: `P` or `PAUSE` button
+- **Pause / Resume**: `P`, `Enter`, or the pause button. A fourth pause restarts the current level.
