@@ -188,6 +188,7 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   background: radial-gradient(ellipse at center, rgba(8, 12, 28, 0.62), rgba(5, 7, 18, 0.83));
   backdrop-filter: blur(6px);
   display: flex;
@@ -204,8 +205,7 @@ body {
   max-width: 460px;
   width: 100%;
   max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   background: linear-gradient(150deg, rgba(23, 29, 65, 0.96), rgba(9, 14, 33, 0.97));
   border: 1px solid rgba(134, 219, 224, 0.28);
   border-radius: 20px;
@@ -221,6 +221,10 @@ body {
   max-width: 560px;
   text-align: left;
   gap: 0;
+}
+
+.overlay-card.level-selection-open .menu-buttons {
+  display: none;
 }
 
 .overlay-card.instructions-only > :not(#panel-instructions) {
@@ -666,14 +670,93 @@ kbd {
     padding: 8px 10px;
   }
   .overlay {
-    padding: 8px;
+    padding: 4px;
   }
   .overlay-card {
-    padding: 12px;
-    gap: 8px;
+    padding: 8px;
+    gap: 5px;
   }
   .overlay-card h1 {
-    font-size: 22px;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+  }
+  .overlay-card > .badge-diff,
+  .overlay-card > .subtitle {
+    display: none;
+  }
+  .menu-buttons {
+    gap: 5px;
+  }
+  .player-name-form {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+  }
+  .player-name-form > label {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .player-name-row {
+    gap: 4px;
+  }
+  .player-name-row input,
+  .player-name-row .btn-hud {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+  .player-name-status {
+    grid-column: 1 / -1;
+    font-size: 9px;
+  }
+  .menu-secondary .btn-hud {
+    padding: 4px;
+    font-size: 9px;
+  }
+  #btn-start {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .overlay-card.instructions-only .instructions-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .overlay-card.instructions-only #btn-instructions-back {
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 560px) and (max-height: 520px) {
+  .hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .hud-group {
+    gap: 5px;
+  }
+  .hud-right {
+    gap: 6px;
+  }
+  .hud-right .hp-wrap {
+    min-width: 0;
+  }
+  .hud-right .hp-bar {
+    width: 42px;
+  }
+  .hud-center {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .hud-center > * {
+    font-size: 9px;
+  }
+  .hud-center .btn-hud {
+    padding: 3px 2px;
+    font-size: 9px;
   }
 }
 

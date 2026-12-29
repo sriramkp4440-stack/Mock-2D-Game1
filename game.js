@@ -239,6 +239,30 @@
     osc.stop(now + duration + 0.01);
   }
 
+  function playNoiseBurst(now, duration, volume, cutoff) {
+    const ac = audioCtx;
+    const length = Math.max(1, Math.floor(ac.sampleRate * duration));
+    const buffer = ac.createBuffer(1, length, ac.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      samples[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+
+    const source = ac.createBufferSource();
+    const filter = ac.createBiquadFilter();
+    const gain = ac.createGain();
+    source.buffer = buffer;
+    filter.type = "highpass";
+    filter.frequency.setValueAtTime(cutoff, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+    source.start(now);
+    source.stop(now + duration);
+  }
+
   function playBgmStep() {
     if (!game.bgmOn || game.state !== STATES.FIGHTING) return;
     const ac = ensureAudio();
@@ -248,40 +272,41 @@
 
       // Syncopated bass line and bright off-beat arpeggio.
       const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
-      playSynthNote(bassFreq, now, 0.2, "sawtooth", 0.045);
+      playSynthNote(bassFreq, now, 0.2, "sawtooth", 0.07);
       if (bgmStep % 2 === 0) {
         const arpFreq = ARP_NOTES[(bgmStep / 2) % ARP_NOTES.length];
-        playSynthNote(arpFreq, now, 0.16, "triangle", 0.025);
+        playSynthNote(arpFreq, now, 0.16, "triangle", 0.04);
       }
 
       // Slow chord stabs and a memorable high-register hook.
       if (bgmStep % 4 === 0) {
         const chord = CHORDS[Math.floor(bgmStep / 4) % CHORDS.length];
-        chord.forEach((freq, index) => playSynthNote(freq, now + index * 0.018, 0.46, "sine", 0.012));
+        chord.forEach((freq, index) => playSynthNote(freq, now + index * 0.018, 0.46, "sine", 0.018));
         const leadFreq = LEAD_NOTES[(bgmStep / 4) % LEAD_NOTES.length];
         if (leadFreq > 0) {
-          playSynthNote(leadFreq, now, 0.27, "square", 0.012);
+          playSynthNote(leadFreq, now, 0.27, "square", 0.02);
         }
       }
 
-      // Deep kick, snare-like backbeat and a quiet high-frequency tick.
+      // Punchy kick, filtered-noise snare backbeat, and bright hi-hat ticks.
       if (bgmStep % 8 === 0) {
         const oscKick = ac.createOscillator();
         const gainKick = ac.createGain();
         oscKick.type = "sine";
         oscKick.frequency.setValueAtTime(150, now);
         oscKick.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-        gainKick.gain.setValueAtTime(0.09, now);
+        gainKick.gain.setValueAtTime(0.15, now);
         gainKick.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         oscKick.connect(gainKick);
         gainKick.connect(ac.destination);
         oscKick.start(now);
         oscKick.stop(now + 0.16);
       } else if (bgmStep % 8 === 4) {
-        playSynthNote(180, now, 0.08, "triangle", 0.018);
+        playNoiseBurst(now, 0.18, 0.075, 900);
+        playSynthNote(180, now, 0.1, "triangle", 0.028);
       }
       if (bgmStep % 2 === 1) {
-        playSynthNote(1800, now, 0.035, "square", 0.003);
+        playNoiseBurst(now, 0.045, 0.012, 6500);
       }
 
       bgmStep = (bgmStep + 1) % 16;
@@ -407,6 +432,7 @@
     if (overlay) overlay.classList.add("hidden");
     if (overlayStats) overlayStats.classList.add("hidden");
     if (panelLevels) panelLevels.classList.add("hidden");
+    if (overlayCard) overlayCard.classList.remove("level-selection-open");
     if (panelInstructions) panelInstructions.classList.add("hidden");
     syncHud();
   }
@@ -1309,6 +1335,7 @@
         if (btnConfirmCancel) btnConfirmCancel.click();
       } else if (panelLevels && !panelLevels.classList.contains("hidden")) {
         panelLevels.classList.add("hidden");
+        if (overlayCard) overlayCard.classList.remove("level-selection-open");
       } else if (
         (game.state === STATES.FIGHTING || game.state === STATES.PAUSED) &&
         btnBack &&
@@ -1367,6 +1394,9 @@
     btnLevels.addEventListener("click", () => {
       renderLevelGrid();
       panelLevels.classList.toggle("hidden");
+      if (overlayCard) {
+        overlayCard.classList.toggle("level-selection-open", !panelLevels.classList.contains("hidden"));
+      }
       closeInstructions();
     });
   }
@@ -1375,6 +1405,7 @@
     btnInstructions.addEventListener("click", () => {
       panelInstructions.classList.remove("hidden");
       if (panelLevels) panelLevels.classList.add("hidden");
+      if (overlayCard) overlayCard.classList.remove("level-selection-open");
       if (overlayCard) overlayCard.classList.add("instructions-only");
       if (gameShell) gameShell.classList.add("instructions-open");
     });

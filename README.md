@@ -15,8 +15,8 @@ A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript
   - You get **two chances per run**; the first loss warns you, and after the second loss an in-game warning precedes a Level 1 restart.
   - Clear a level under **1:30** for a **+500 Speed Bonus** and a **02:00** next-level challenge.
 - **HUD State Tracking**: Live Score, Best Score, Combo, Target progress, Level, Timer, HP bar, and Game State (`READY`, `FIGHTING`, `PAUSED`, `GAME OVER`, `VICTORY`).
-- **Original Synthwave Audio**: A locally synthesized Web Audio soundtrack with bass, chords, arpeggios, melody, and percussion, plus punch SFX. No external audio or image downloads are required.
-- **Responsive UI**: Startup sequence and adaptive layout for mobile, tablet, laptop, and desktop.
+- **Punchy Synthwave Audio**: A louder locally synthesized Web Audio soundtrack with bass, chords, arpeggios, melody, kick, snare, and hi-hat beats, plus punch SFX. No external audio or image downloads are required.
+- **Responsive No-Scroll UI**: The arena and menus fit the viewport across mobile, tablet, laptop, and desktop without page or menu scrolling.
 
 ## Controls
 - **Punch Left**: `A`, `←`, tap/click left side, or `PUNCH LEFT (A)` button
