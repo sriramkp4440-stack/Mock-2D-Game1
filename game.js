@@ -189,7 +189,16 @@
     elapsed: 0,
     bots: [],
     particles: [],
+    shockwaves: [],
+    ambientSparks: Array.from({ length: 22 }, () => ({
+      x: Math.random() * 960,
+      y: Math.random() * 440,
+      vy: 14 + Math.random() * 24,
+      size: 1.5 + Math.random() * 2,
+    })),
     floatingTexts: [],
+    shakeTimer: 0,
+    shakeMag: 0,
     player: {
       facing: 1,
       punchSide: 0,
@@ -456,7 +465,9 @@
     game.spawnTimer = 0.7;
     game.bots = [];
     game.particles = [];
+    game.shockwaves = [];
     game.floatingTexts = [];
+    game.shakeTimer = 0;
     game.player.punchSide = 0;
     game.player.punchTimer = 0;
     game.player.cooldown = 0;
@@ -661,6 +672,15 @@
     playTone(587.33, 0.22, "triangle", 0.11);
   }
 
+  function addShockwave(x, y, color) {
+    game.shockwaves.push({ x, y, r: 10, color, life: 0.28 });
+  }
+
+  function triggerShake(mag = 6, duration = 0.14) {
+    game.shakeMag = mag;
+    game.shakeTimer = duration;
+  }
+
   function triggerPunch(side) {
     if (game.state !== STATES.FIGHTING) return;
     if (game.player.cooldown > 0) return;
@@ -696,6 +716,8 @@
         game.levelDefeated += 1;
 
         addParticles(target.x, target.y - 44, isPerfect ? "#ffcc00" : "#00e5ff", 18);
+        addShockwave(target.x, target.y - 48, isPerfect ? "#ffcc00" : "#00e5ff");
+        if (isPerfect) triggerShake(6, 0.12);
         addFloatingText(
           target.x,
           target.y - 94,
@@ -721,6 +743,16 @@
 
   function update(dt) {
     game.elapsed += dt;
+    if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+
+    for (const s of game.ambientSparks) {
+      s.y -= s.vy * dt;
+      if (s.y < 10) {
+        s.y = FLOOR_Y - 10;
+        s.x = Math.random() * W;
+      }
+    }
+
     if (game.state !== STATES.FIGHTING) return;
 
     game.levelTimeLeft = Math.max(0, game.levelTimeLeft - dt);
@@ -758,6 +790,7 @@
         game.hp = Math.max(0, game.hp - bot.damage);
         game.combo = 1;
         game.player.hitFlash = 0.25;
+        triggerShake(9, 0.18);
         addParticles(PLAYER_X, FLOOR_Y - 40, "#ff3b5c", 14);
         addFloatingText(PLAYER_X, FLOOR_Y - 102, `-${bot.damage} HP`, "#ff3b5c");
         playTone(110, 0.18, "sawtooth", 0.12);
@@ -779,6 +812,12 @@
       p.life -= dt;
     }
     game.particles = game.particles.filter((p) => p.life > 0);
+
+    for (const sw of game.shockwaves) {
+      sw.r += 240 * dt;
+      sw.life -= dt;
+    }
+    game.shockwaves = game.shockwaves.filter((sw) => sw.life > 0);
 
     for (const t of game.floatingTexts) {
       t.y -= 42 * dt;
@@ -1287,6 +1326,14 @@
     ctx.save();
     ctx.translate(PLAYER_X, FLOOR_Y + bob);
 
+    if (game.combo >= 3) {
+      ctx.strokeStyle = "rgba(255, 204, 0, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -54, 42 + Math.sin(game.elapsed * 8) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.fillStyle = "rgba(106, 229, 208, 0.3)";
     ctx.beginPath();
     ctx.ellipse(0, 0, 32, 7, 0, 0, Math.PI * 2);
@@ -1531,12 +1578,29 @@
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (game.shakeTimer > 0) {
+      const dx = (Math.random() - 0.5) * game.shakeMag * 2;
+      const dy = (Math.random() - 0.5) * game.shakeMag * 2;
+      ctx.translate(dx, dy);
+    }
+
     drawArena();
     drawPlayerRobot();
 
     for (const bot of game.bots) {
       drawOpponentBot(bot);
     }
+
+    for (const sw of game.shockwaves) {
+      ctx.globalAlpha = Math.max(0, sw.life * 3.2);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
 
     for (const p of game.particles) {
       ctx.globalAlpha = Math.max(0, p.life * 2);
@@ -1553,6 +1617,7 @@
       ctx.fillText(t.text, t.x, t.y);
     }
     ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   function loop(timestamp) {
