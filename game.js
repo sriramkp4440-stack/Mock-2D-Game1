@@ -1418,7 +1418,22 @@
   if (btnConfirmExit) {
     btnConfirmExit.addEventListener("click", () => {
       if (panelBack) panelBack.classList.add("hidden");
-      showEndScreen(false);
+      stopBgm();
+      setState(STATES.GAMEOVER);
+      if (overlayTitle) overlayTitle.textContent = "GAME EXITED";
+      if (overlaySubtitle) overlaySubtitle.textContent = "Thanks for playing Timed Punch! You can close this tab now.";
+      if (overlayStats) overlayStats.classList.add("hidden");
+      if (btnStart) {
+        delete btnStart.dataset.nextLevel;
+        delete btnStart.dataset.nextTime;
+        btnStart.textContent = "RELAUNCH GAME";
+      }
+      if (overlay) overlay.classList.remove("hidden");
+      try {
+        window.close();
+      } catch {
+        // Ignore if browser blocks window.close()
+      }
     });
   }
 
