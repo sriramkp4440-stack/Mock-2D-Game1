@@ -1647,6 +1647,12 @@
   }
 
   window.addEventListener("keydown", (e) => {
+    if (
+      e.target instanceof Element &&
+      e.target.closest("input, textarea, select, [contenteditable='true']")
+    ) {
+      return;
+    }
     const key = e.key.toLowerCase();
     if (e.repeat) return;
     if (key === "a" || e.key === "ArrowLeft") {
@@ -1659,15 +1665,11 @@
       if (
         key === "enter" &&
         e.target instanceof Element &&
-        e.target.closest("button, input, textarea, select, [contenteditable='true']")
+        e.target.closest("button")
       ) return;
       e.preventDefault();
       togglePause();
     } else if (key === "backspace") {
-      if (
-        e.target instanceof Element &&
-        e.target.closest("input, textarea, select, [contenteditable='true']")
-      ) return;
       e.preventDefault();
       if (gameShell && gameShell.classList.contains("instructions-open")) {
         closeInstructions();
