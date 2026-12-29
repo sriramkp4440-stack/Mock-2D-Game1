@@ -1,0 +1,21 @@
+# Timed Punch: Bot Brawl
+
+A 2D Arcade game built with **HTML5 Canvas**, **CSS3**, and **Vanilla JavaScript** with live HUD state tracking, synthesized robotic BGM/SFX, and 15 progressively challenging levels.
+
+## Features
+- **Cyber-Dojo Arena**: Layered neon skyline, pulsing pillars, perspective grid floor, and illuminated strike/perfect zones.
+- **Unique Player Robot (Mecha-Guardian)** vs **4 Opponent Robot Types**:
+  - **Striker**: Balanced crimson training bot.
+  - **Scout**: Fast orange runner bot.
+  - **Hover**: Floating cyan-violet drone bot.
+  - **Bruiser**: Heavy purple armored bot (2 hits).
+- **15 Levels & Fair Progression**:
+  - Each level has a fixed target of bots to defeat and a **03:00** time limit.
+  - Clear a level under **1:30** for a **+500 Speed Bonus** and a **02:00** next-level challenge.
+- **HUD State Tracking**: Live Score, Best Score, Combo, Target progress, Level, Timer, HP bar, and Game State (`READY`, `FIGHTING`, `PAUSED`, `GAME OVER`, `VICTORY`).
+- **Audio & Responsive UI**: Web Audio API robotic BGM & SFX toggles, startup loading progress, and responsive layout for mobile, tablet, laptop, and desktop.
+
+## Controls
+- **Punch Left**: `A`, `←`, tap/click left side, or `PUNCH LEFT (A)` button
+- **Punch Right**: `D`, `→`, tap/click right side, or `PUNCH RIGHT (D)` button
+- **Pause / Resume**: `P` or `PAUSE` button
