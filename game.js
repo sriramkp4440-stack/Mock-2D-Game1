@@ -130,6 +130,7 @@
     unlockedLevel: readUnlocked(),
     levelTarget: 8,
     levelDefeated: 0,
+    levelFailures: 0,
     levelTimeLimit: DEFAULT_LEVEL_TIME,
     levelTimeLeft: DEFAULT_LEVEL_TIME,
     pausesLeft: 3,
@@ -354,9 +355,16 @@
     if (gameShell) gameShell.classList.remove("instructions-open");
   }
 
-  function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME) {
+  function startLevel(lvl, timeLimit = DEFAULT_LEVEL_TIME, isRetry = false) {
     closeInstructions();
-    if (lvl === 1 && game.state !== STATES.VICTORY) {
+    if (!isRetry) {
+      game.levelFailures = 0;
+      if (btnStart) {
+        delete btnStart.dataset.retryLevel;
+        delete btnStart.dataset.retryTime;
+      }
+    }
+    if (lvl === 1 && game.state !== STATES.VICTORY && !isRetry) {
       game.score = 0;
       game.combo = 1;
       game.maxCombo = 1;
@@ -392,6 +400,25 @@
     game.botsDefeated = 0;
     game.pausesLeft = 3;
     startLevel(1, DEFAULT_LEVEL_TIME);
+  }
+
+  function failLevel() {
+    if (game.levelFailures > 0) {
+      showEndScreen(false);
+      return;
+    }
+
+    game.levelFailures = 1;
+    showEndScreen(false);
+    if (overlayTitle) overlayTitle.textContent = "ONE CHANCE LEFT";
+    if (overlaySubtitle) {
+      overlaySubtitle.textContent = `Level ${game.level} failed. You have one more attempt. Retry this level?`;
+    }
+    if (btnStart) {
+      btnStart.textContent = "RETRY LEVEL";
+      btnStart.dataset.retryLevel = String(game.level);
+      btnStart.dataset.retryTime = String(game.levelTimeLimit);
+    }
   }
 
   function togglePause() {
@@ -603,7 +630,7 @@
     game.levelTimeLeft = Math.max(0, game.levelTimeLeft - dt);
     if (hudTimer) hudTimer.textContent = `TIME ${formatTime(game.levelTimeLeft)}`;
     if (game.levelTimeLeft <= 0) {
-      showEndScreen(false);
+      failLevel();
       return;
     }
 
@@ -641,7 +668,7 @@
         syncHud();
 
         if (game.hp <= 0) {
-          showEndScreen(false);
+          failLevel();
           return;
         }
       }
@@ -1211,6 +1238,12 @@
     btnStart.addEventListener("click", () => {
       if (game.state === STATES.PAUSED) {
         togglePause();
+      } else if (btnStart.dataset.retryLevel) {
+        const retryLvl = Number(btnStart.dataset.retryLevel);
+        const retryTime = Number(btnStart.dataset.retryTime) || DEFAULT_LEVEL_TIME;
+        delete btnStart.dataset.retryLevel;
+        delete btnStart.dataset.retryTime;
+        startLevel(retryLvl, retryTime, true);
       } else if (btnStart.dataset.nextLevel) {
         const nextLvl = Number(btnStart.dataset.nextLevel);
         const nextTime = Number(btnStart.dataset.nextTime) || DEFAULT_LEVEL_TIME;
