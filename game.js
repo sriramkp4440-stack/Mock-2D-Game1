@@ -52,6 +52,7 @@
   const H = canvas.height;
   const FLOOR_Y = H - 96;
   const PLAYER_X = W / 2;
+  const PLAYER_AVATAR_SCALE = 1.28;
   const MAX_LEVEL = 15;
   const DEFAULT_LEVEL_TIME = 180; // 3 minutes
   const FAST_CLEAR_THRESHOLD = 90; // 1.5 minutes
@@ -1326,7 +1327,7 @@
 
     ctx.save();
     ctx.translate(PLAYER_X, FLOOR_Y + bob);
-    ctx.scale(1.16, 1.16);
+    ctx.scale(PLAYER_AVATAR_SCALE, PLAYER_AVATAR_SCALE);
 
     // Twin glowing cyber-wings to make player robot distinct
     ctx.fillStyle = "rgba(0, 229, 255, 0.35)";
@@ -1445,7 +1446,7 @@
   }
 
   function drawPlayerNameplate() {
-    const avatarOffsets = { vettaiyan: 143, striker: 120, scout: 113, hover: 106, bruiser: 130 };
+    const avatarOffsets = { vettaiyan: 170, striker: 140, scout: 131, hover: 126, bruiser: 154 };
     const offset = avatarOffsets[game.playerAvatar] || avatarOffsets.vettaiyan;
     ctx.save();
     ctx.translate(PLAYER_X, FLOOR_Y - offset);
@@ -1468,6 +1469,7 @@
     const hoverOffset = bot.type === "hover" ? -20 + Math.sin(game.elapsed * 6 + bot.bobPhase) * 7 : 0;
     ctx.save();
     ctx.translate(bot.x, bot.y + hoverOffset);
+    if (bot.playerControlled) ctx.scale(PLAYER_AVATAR_SCALE, PLAYER_AVATAR_SCALE);
 
     const bodyColor = bot.windup ? "#ffd16a" : bot.color;
     const eyeX = bot.side < 0 ? 3 : -8;
