@@ -134,6 +134,7 @@
     levelTimeLimit: DEFAULT_LEVEL_TIME,
     levelTimeLeft: DEFAULT_LEVEL_TIME,
     pausesLeft: 3,
+    chancesLeft: 2,
     hp: CONFIG.maxHp,
     spawnTimer: 0.8,
     lastTime: 0,
@@ -399,6 +400,7 @@
     game.maxCombo = 1;
     game.botsDefeated = 0;
     game.pausesLeft = 3;
+    game.chancesLeft = 2;
     startLevel(1, DEFAULT_LEVEL_TIME);
   }
 
@@ -451,6 +453,30 @@
   }
 
   function showEndScreen(isVictory) {
+    if (!isVictory && game.chancesLeft > 0) {
+      game.chancesLeft -= 1;
+      setState(STATES.READY);
+      if (overlayTitle) overlayTitle.textContent = "⚠ WARNING: YOU LOST!";
+      if (overlaySubtitle) {
+        overlaySubtitle.textContent =
+          game.chancesLeft === 1
+            ? `Level ${game.level} failed! You have 1 CHANCE left before Game Over.`
+            : `Level ${game.level} failed! No chances left if you lose again.`;
+      }
+      if (finalScore) finalScore.textContent = game.score;
+      if (finalBots) finalBots.textContent = game.botsDefeated;
+      if (finalCombo) finalCombo.textContent = `x${game.maxCombo}`;
+      if (overlayStats) overlayStats.classList.remove("hidden");
+      if (btnStart) {
+        btnStart.textContent = `RETRY LEVEL ${game.level}`;
+        btnStart.dataset.nextLevel = String(game.level);
+        btnStart.dataset.nextTime = String(DEFAULT_LEVEL_TIME);
+      }
+      if (overlay) overlay.classList.remove("hidden");
+      playTone(180, 0.28, "sawtooth", 0.11);
+      return;
+    }
+
     setState(isVictory ? STATES.VICTORY : STATES.GAMEOVER);
     if (game.score > game.best) {
       game.best = game.score;
@@ -461,13 +487,17 @@
     if (overlaySubtitle) {
       overlaySubtitle.textContent = isVictory
         ? "You conquered all 15 levels of training robots!"
-        : `Reached Level ${game.level} of ${MAX_LEVEL}. Ready for another round?`;
+        : `No chances remaining on Level ${game.level}. Ready for a fresh run?`;
     }
     if (finalScore) finalScore.textContent = game.score;
     if (finalBots) finalBots.textContent = game.botsDefeated;
     if (finalCombo) finalCombo.textContent = `x${game.maxCombo}`;
     if (overlayStats) overlayStats.classList.remove("hidden");
-    if (btnStart) btnStart.textContent = "PLAY AGAIN";
+    if (btnStart) {
+      delete btnStart.dataset.nextLevel;
+      delete btnStart.dataset.nextTime;
+      btnStart.textContent = "PLAY AGAIN";
+    }
     if (overlay) overlay.classList.remove("hidden");
     playTone(isVictory ? 587.33 : 130, 0.35, isVictory ? "triangle" : "sawtooth", 0.11);
   }
