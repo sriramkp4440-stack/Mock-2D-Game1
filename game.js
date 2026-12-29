@@ -1,6 +1,8 @@
 (() => {
   const canvas = document.getElementById("game-canvas");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
   // HUD elements
   const hudScore = document.getElementById("hud-score");
@@ -12,7 +14,7 @@
   const hudHpFill = document.getElementById("hud-hp-fill");
   const hudHpText = document.getElementById("hud-hp-text");
 
-  // Overlay elements
+  // Buttons & Overlay
   const overlay = document.getElementById("overlay");
   const overlayTitle = document.getElementById("overlay-title");
   const overlaySubtitle = document.getElementById("overlay-subtitle");
@@ -21,25 +23,29 @@
   const finalBots = document.getElementById("final-bots");
   const finalCombo = document.getElementById("final-combo");
   const btnStart = document.getElementById("btn-start");
+  const btnPause = document.getElementById("btn-pause");
+  const btnBgm = document.getElementById("btn-bgm");
+  const btnSound = document.getElementById("btn-sound");
+  const btnPunchLeft = document.getElementById("btn-punch-left");
+  const btnPunchRight = document.getElementById("btn-punch-right");
 
   const W = canvas.width;
   const H = canvas.height;
   const FLOOR_Y = H - 96;
   const PLAYER_X = W / 2;
+  const MAX_LEVEL = 15;
 
-  // Medium difficulty tuning
   const CONFIG = {
     maxHp: 100,
-    punchCooldown: 0.24,
+    punchCooldown: 0.21,
     punchDuration: 0.14,
-    strikeMinDist: 44,
-    strikeMaxDist: 122,
+    strikeMinDist: 42,
+    strikeMaxDist: 128,
     perfectMinDist: 62,
     perfectMaxDist: 98,
-    baseSpawnInterval: 1.45,
+    baseSpawnInterval: 1.55,
     minSpawnInterval: 0.58,
-    baseBotSpeed: 155,
-    botDamage: 20,
+    baseBotSpeed: 138,
   };
 
   const STATES = {
@@ -47,72 +53,190 @@
     FIGHTING: "FIGHTING",
     PAUSED: "PAUSED",
     GAMEOVER: "GAMEOVER",
+    VICTORY: "VICTORY",
+  };
+
+  const BOT_TYPES = {
+    striker: { speedMult: 1.0, hp: 1, damage: 16, points: 100, color: "#ff3b5c" },
+    scout: { speedMult: 1.32, hp: 1, damage: 13, points: 130, color: "#ff8c24" },
+    bruiser: { speedMult: 0.74, hp: 2, damage: 24, points: 200, color: "#b84dff" },
+    hover: { speedMult: 1.14, hp: 1, damage: 15, points: 140, color: "#38bdf8" },
   };
 
   const BEST_KEY = "timed_punch_best_v1";
 
+  function readBest() {
+    try {
+      return Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveBest(val) {
+    try {
+      localStorage.setItem(BEST_KEY, String(val));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   const game = {
     state: STATES.READY,
+    soundOn: true,
+    bgmOn: true,
     score: 0,
-    best: Number(localStorage.getItem(BEST_KEY) || 0),
+    best: readBest(),
     combo: 1,
     maxCombo: 1,
     botsDefeated: 0,
-    wave: 1,
+    level: 1,
+    levelBotsRemaining: 8,
     hp: CONFIG.maxHp,
     spawnTimer: 0.8,
     lastTime: 0,
+    elapsed: 0,
     bots: [],
     particles: [],
     floatingTexts: [],
     player: {
       facing: 1,
-      punchSide: 0, // -1 left, 1 right, 0 idle
+      punchSide: 0,
       punchTimer: 0,
       cooldown: 0,
       hitFlash: 0,
     },
   };
 
-  // Lightweight Web Audio synth for arcade feedback
+  // Web Audio: SFX + Robotic Arcade BGM Sequencer
   let audioCtx = null;
-  function playTone(freq, duration, type = "square", gainVal = 0.08) {
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function ensureAudio() {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
     } catch {
-      // Ignore audio errors if blocked
+      return null;
     }
+  }
+
+  function playTone(freq, duration, type = "square", gainVal = 0.08) {
+    if (!game.soundOn) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ac.currentTime);
+      gain.gain.setValueAtTime(gainVal, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + duration);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  // Driving 16-step cyber-robotic bass & arp loop
+  const BASS_NOTES = [110, 110, 130.81, 110, 146.83, 130.81, 98, 110];
+  const ARP_NOTES = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
+
+  function playBgmStep() {
+    if (!game.bgmOn || game.state !== STATES.FIGHTING) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
+      const oscBass = ac.createOscillator();
+      const gainBass = ac.createGain();
+      oscBass.type = "sawtooth";
+      oscBass.frequency.setValueAtTime(bassFreq, now);
+      gainBass.gain.setValueAtTime(0.045, now);
+      gainBass.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      oscBass.connect(gainBass);
+      gainBass.connect(ac.destination);
+      oscBass.start(now);
+      oscBass.stop(now + 0.17);
+
+      if (bgmStep % 2 === 0) {
+        const arpFreq = ARP_NOTES[(bgmStep / 2) % ARP_NOTES.length];
+        const oscArp = ac.createOscillator();
+        const gainArp = ac.createGain();
+        oscArp.type = "triangle";
+        oscArp.frequency.setValueAtTime(arpFreq, now);
+        gainArp.gain.setValueAtTime(0.025, now);
+        gainArp.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        oscArp.connect(gainArp);
+        gainArp.connect(ac.destination);
+        oscArp.start(now);
+        oscArp.stop(now + 0.13);
+      }
+      bgmStep = (bgmStep + 1) % 16;
+    } catch {
+      // Ignore BGM errors
+    }
+  }
+
+  function startBgm() {
+    stopBgm();
+    if (!game.bgmOn) return;
+    ensureAudio();
+    bgmTimer = setInterval(playBgmStep, 185);
+  }
+
+  function stopBgm() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function getBotsForLevel(lvl) {
+    return 6 + lvl * 2; // Level 1: 8 bots ... Level 15: 36 bots
   }
 
   function setState(nextState) {
     game.state = nextState;
-    hudState.textContent = nextState === STATES.GAMEOVER ? "GAME OVER" : nextState;
-    hudState.className = "state-badge";
-    if (nextState === STATES.READY) hudState.classList.add("state-ready");
-    if (nextState === STATES.FIGHTING) hudState.classList.add("state-fighting");
-    if (nextState === STATES.PAUSED) hudState.classList.add("state-paused");
-    if (nextState === STATES.GAMEOVER) hudState.classList.add("state-gameover");
+    if (hudState) {
+      hudState.textContent =
+        nextState === STATES.GAMEOVER ? "GAME OVER" : nextState === STATES.VICTORY ? "VICTORY" : nextState;
+      hudState.className = "state-badge";
+      if (nextState === STATES.READY) hudState.classList.add("state-ready");
+      if (nextState === STATES.FIGHTING) hudState.classList.add("state-fighting");
+      if (nextState === STATES.PAUSED) hudState.classList.add("state-paused");
+      if (nextState === STATES.GAMEOVER) hudState.classList.add("state-gameover");
+      if (nextState === STATES.VICTORY) hudState.classList.add("state-fighting");
+    }
+    if (btnPause) {
+      btnPause.disabled =
+        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
+      btnPause.textContent = nextState === STATES.PAUSED ? "RESUME" : "PAUSE";
+    }
+    if (nextState === STATES.FIGHTING) {
+      startBgm();
+    } else {
+      stopBgm();
+    }
   }
 
   function syncHud() {
-    hudScore.textContent = game.score;
-    hudBest.textContent = game.best;
-    hudCombo.textContent = `x${game.combo}`;
-    hudBots.textContent = game.botsDefeated;
-    hudWave.textContent = `WAVE ${game.wave}`;
+    if (hudScore) hudScore.textContent = game.score;
+    if (hudBest) hudBest.textContent = game.best;
+    if (hudCombo) hudCombo.textContent = `x${game.combo}`;
+    if (hudBots) hudBots.textContent = game.botsDefeated;
+    if (hudWave) hudWave.textContent = `LEVEL ${game.level} / ${MAX_LEVEL}`;
     const hpPct = Math.max(0, Math.round((game.hp / CONFIG.maxHp) * 100));
-    hudHpFill.style.width = `${hpPct}%`;
-    hudHpText.textContent = game.hp;
+    if (hudHpFill) hudHpFill.style.width = `${hpPct}%`;
+    if (hudHpText) hudHpText.textContent = game.hp;
   }
 
   function resetGame() {
@@ -120,7 +244,8 @@
     game.combo = 1;
     game.maxCombo = 1;
     game.botsDefeated = 0;
-    game.wave = 1;
+    game.level = 1;
+    game.levelBotsRemaining = getBotsForLevel(1);
     game.hp = CONFIG.maxHp;
     game.spawnTimer = 0.7;
     game.bots = [];
@@ -130,44 +255,79 @@
     game.player.punchTimer = 0;
     game.player.cooldown = 0;
     game.player.hitFlash = 0;
+    bgmStep = 0;
     setState(STATES.FIGHTING);
-    overlay.classList.add("hidden");
-    overlayStats.classList.add("hidden");
+    if (overlay) overlay.classList.add("hidden");
+    if (overlayStats) overlayStats.classList.add("hidden");
     syncHud();
   }
 
-  function showGameOver() {
-    setState(STATES.GAMEOVER);
+  function togglePause() {
+    if (game.state === STATES.FIGHTING) {
+      setState(STATES.PAUSED);
+      if (overlayTitle) overlayTitle.textContent = "PAUSED";
+      if (overlaySubtitle) overlaySubtitle.textContent = "Take a breather. Press P or click Resume to continue.";
+      if (overlayStats) overlayStats.classList.add("hidden");
+      if (btnStart) btnStart.textContent = "RESUME";
+      if (overlay) overlay.classList.remove("hidden");
+    } else if (game.state === STATES.PAUSED) {
+      setState(STATES.FIGHTING);
+      if (overlay) overlay.classList.add("hidden");
+    }
+  }
+
+  function showEndScreen(isVictory) {
+    setState(isVictory ? STATES.VICTORY : STATES.GAMEOVER);
     if (game.score > game.best) {
       game.best = game.score;
-      localStorage.setItem(BEST_KEY, String(game.best));
+      saveBest(game.best);
     }
     syncHud();
-    overlayTitle.textContent = "GAME OVER";
-    overlaySubtitle.textContent = "The training bots overwhelmed your guard. Ready for another round?";
-    finalScore.textContent = game.score;
-    finalBots.textContent = game.botsDefeated;
-    finalCombo.textContent = `x${game.maxCombo}`;
-    overlayStats.classList.remove("hidden");
-    btnStart.textContent = "PLAY AGAIN";
-    overlay.classList.remove("hidden");
-    playTone(130, 0.35, "sawtooth", 0.1);
+    if (overlayTitle) overlayTitle.textContent = isVictory ? "ARENA CHAMPION!" : "GAME OVER";
+    if (overlaySubtitle) {
+      overlaySubtitle.textContent = isVictory
+        ? "You conquered all 15 levels of training robots!"
+        : `Reached Level ${game.level} of ${MAX_LEVEL}. Ready for another round?`;
+    }
+    if (finalScore) finalScore.textContent = game.score;
+    if (finalBots) finalBots.textContent = game.botsDefeated;
+    if (finalCombo) finalCombo.textContent = `x${game.maxCombo}`;
+    if (overlayStats) overlayStats.classList.remove("hidden");
+    if (btnStart) btnStart.textContent = "PLAY AGAIN";
+    if (overlay) overlay.classList.remove("hidden");
+    playTone(isVictory ? 587.33 : 130, 0.35, isVictory ? "triangle" : "sawtooth", 0.11);
+  }
+
+  function pickBotType() {
+    const r = Math.random();
+    const lvl = game.level;
+    if (lvl >= 4 && r < Math.min(0.28, 0.1 + lvl * 0.012)) return "bruiser";
+    if (lvl >= 2 && r < 0.45) return "scout";
+    if (lvl >= 3 && r < 0.7) return "hover";
+    return "striker";
   }
 
   function spawnBot() {
-    const side = Math.random() < 0.5 ? -1 : 1; // -1 from left, 1 from right
-    const speedScale = 1 + (game.wave - 1) * 0.1;
-    const isFast = game.wave >= 2 && Math.random() < 0.28;
-    const speed = CONFIG.baseBotSpeed * speedScale * (isFast ? 1.28 : 1);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const typeKey = pickBotType();
+    const spec = BOT_TYPES[typeKey];
+    // Gradual, fair speed scaling across 15 levels
+    const speedScale = 1 + (game.level - 1) * 0.065;
 
     game.bots.push({
-      x: side === -1 ? -40 : W + 40,
+      type: typeKey,
+      x: side === -1 ? -46 : W + 46,
       y: FLOOR_Y,
       side,
-      speed,
-      isFast,
+      speed: CONFIG.baseBotSpeed * speedScale * spec.speedMult,
+      hp: spec.hp,
+      maxHp: spec.hp,
+      damage: spec.damage,
+      points: spec.points,
+      color: spec.color,
       windup: false,
       dead: false,
+      bobPhase: Math.random() * Math.PI * 2,
     });
   }
 
@@ -178,16 +338,29 @@
   function addParticles(x, y, color, count = 12) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const spd = 80 + Math.random() * 200;
+      const spd = 80 + Math.random() * 210;
       game.particles.push({
         x,
         y,
         vx: Math.cos(angle) * spd,
         vy: Math.sin(angle) * spd - 60,
         color,
-        life: 0.4 + Math.random() * 0.25,
+        life: 0.38 + Math.random() * 0.25,
       });
     }
+  }
+
+  function advanceLevelIfReady() {
+    if (game.levelBotsRemaining > 0) return;
+    if (game.level >= MAX_LEVEL) {
+      showEndScreen(true);
+      return;
+    }
+    game.level += 1;
+    game.levelBotsRemaining = getBotsForLevel(game.level);
+    game.hp = Math.min(CONFIG.maxHp, game.hp + 15);
+    addFloatingText(PLAYER_X, FLOOR_Y - 125, `LEVEL ${game.level}! +15 HP`, "#00e5ff");
+    playTone(523.25, 0.14, "triangle", 0.1);
   }
 
   function triggerPunch(side) {
@@ -199,7 +372,6 @@
     game.player.punchTimer = CONFIG.punchDuration;
     game.player.cooldown = CONFIG.punchCooldown;
 
-    // Find closest bot on that side within strike range
     let target = null;
     let bestDist = Infinity;
 
@@ -213,23 +385,33 @@
     }
 
     if (target) {
-      target.dead = true;
       const isPerfect = bestDist >= CONFIG.perfectMinDist && bestDist <= CONFIG.perfectMaxDist;
-      const basePts = isPerfect ? 150 : 100;
-      game.score += basePts * game.combo;
-      game.combo = Math.min(12, game.combo + 1);
-      game.maxCombo = Math.max(game.maxCombo, game.combo);
-      game.botsDefeated += 1;
-      game.wave = 1 + Math.floor(game.botsDefeated / 8);
+      target.hp -= 1;
 
-      addParticles(target.x, target.y - 42, isPerfect ? "#ffcc00" : "#00e5ff", 16);
-      addFloatingText(
-        target.x,
-        target.y - 88,
-        isPerfect ? "PERFECT!" : "GOOD!",
-        isPerfect ? "#ffcc00" : "#2ee59d"
-      );
-      playTone(isPerfect ? 660 : 480, 0.09, "triangle", 0.1);
+      if (target.hp <= 0) {
+        target.dead = true;
+        const basePts = isPerfect ? Math.round(target.points * 1.5) : target.points;
+        game.score += basePts * game.combo;
+        game.combo = Math.min(12, game.combo + 1);
+        game.maxCombo = Math.max(game.maxCombo, game.combo);
+        game.botsDefeated += 1;
+        game.levelBotsRemaining -= 1;
+
+        addParticles(target.x, target.y - 44, isPerfect ? "#ffcc00" : "#00e5ff", 18);
+        addFloatingText(
+          target.x,
+          target.y - 94,
+          isPerfect ? "PERFECT!" : "GOOD!",
+          isPerfect ? "#ffcc00" : "#2ee59d"
+        );
+        playTone(isPerfect ? 680 : 490, 0.09, "triangle", 0.1);
+        advanceLevelIfReady();
+      } else {
+        target.x += target.side * 44;
+        addParticles(target.x, target.y - 44, "#b84dff", 10);
+        addFloatingText(target.x, target.y - 94, "ARMOR CRACK!", "#b84dff");
+        playTone(320, 0.08, "square", 0.09);
+      }
     } else {
       game.combo = 1;
       addFloatingText(PLAYER_X + side * 65, FLOOR_Y - 82, "MISS", "#8ea0c6");
@@ -240,9 +422,9 @@
   }
 
   function update(dt) {
+    game.elapsed += dt;
     if (game.state !== STATES.FIGHTING) return;
 
-    // Player timers
     if (game.player.cooldown > 0) game.player.cooldown = Math.max(0, game.player.cooldown - dt);
     if (game.player.punchTimer > 0) {
       game.player.punchTimer = Math.max(0, game.player.punchTimer - dt);
@@ -250,18 +432,16 @@
     }
     if (game.player.hitFlash > 0) game.player.hitFlash = Math.max(0, game.player.hitFlash - dt);
 
-    // Spawning
     game.spawnTimer -= dt;
     if (game.spawnTimer <= 0) {
       spawnBot();
       const interval = Math.max(
         CONFIG.minSpawnInterval,
-        CONFIG.baseSpawnInterval - (game.wave - 1) * 0.09
+        CONFIG.baseSpawnInterval - (game.level - 1) * 0.065
       );
-      game.spawnTimer = interval * (0.8 + Math.random() * 0.4);
+      game.spawnTimer = interval * (0.82 + Math.random() * 0.36);
     }
 
-    // Bots movement & collision
     for (const bot of game.bots) {
       if (bot.dead) continue;
       bot.x += -bot.side * bot.speed * dt;
@@ -270,16 +450,16 @@
 
       if (dist < 34) {
         bot.dead = true;
-        game.hp = Math.max(0, game.hp - CONFIG.botDamage);
+        game.hp = Math.max(0, game.hp - bot.damage);
         game.combo = 1;
         game.player.hitFlash = 0.25;
         addParticles(PLAYER_X, FLOOR_Y - 40, "#ff3b5c", 14);
-        addFloatingText(PLAYER_X, FLOOR_Y - 98, `-${CONFIG.botDamage} HP`, "#ff3b5c");
+        addFloatingText(PLAYER_X, FLOOR_Y - 102, `-${bot.damage} HP`, "#ff3b5c");
         playTone(110, 0.18, "sawtooth", 0.12);
         syncHud();
 
         if (game.hp <= 0) {
-          showGameOver();
+          showEndScreen(false);
           return;
         }
       }
@@ -287,7 +467,6 @@
 
     game.bots = game.bots.filter((b) => !b.dead);
 
-    // Particles
     for (const p of game.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -296,7 +475,6 @@
     }
     game.particles = game.particles.filter((p) => p.life > 0);
 
-    // Floating texts
     for (const t of game.floatingTexts) {
       t.y -= 42 * dt;
       t.life -= dt;
@@ -304,81 +482,194 @@
     game.floatingTexts = game.floatingTexts.filter((t) => t.life > 0);
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
+  function drawArena() {
+    const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    sky.addColorStop(0, "#070b16");
+    sky.addColorStop(0.55, "#101a34");
+    sky.addColorStop(1, "#1a294d");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
 
-    // Arena background
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#0d1528");
-    grad.addColorStop(1, "#070b14");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    // Distant skyline silhouettes
+    ctx.fillStyle = "#0b1223";
+    const buildings = [
+      [18, 150, 72], [105, 195, 55], [175, 125, 82], [272, 168, 58],
+      [635, 160, 68], [718, 200, 76], [810, 135, 62], [886, 175, 54],
+    ];
+    for (const [bx, bh, bw] of buildings) {
+      ctx.fillRect(bx, FLOOR_Y - bh, bw, bh);
+    }
 
-    // Floor
-    ctx.fillStyle = "#162038";
+    // Neon dojo pillars with pulsing glow
+    const pulse = 0.22 + Math.sin(game.elapsed * 3) * 0.08;
+    [130, 310, 650, 830].forEach((px) => {
+      ctx.fillStyle = "#121c34";
+      ctx.fillRect(px - 10, 36, 20, FLOOR_Y - 36);
+      ctx.fillStyle = `rgba(0, 229, 255, ${pulse})`;
+      ctx.fillRect(px - 2, 36, 4, FLOOR_Y - 36);
+    });
+
+    // Center spotlight
+    const spot = ctx.createRadialGradient(PLAYER_X, FLOOR_Y - 85, 20, PLAYER_X, FLOOR_Y - 60, 230);
+    spot.addColorStop(0, "rgba(0, 229, 255, 0.18)");
+    spot.addColorStop(1, "rgba(0, 229, 255, 0)");
+    ctx.fillStyle = spot;
+    ctx.fillRect(PLAYER_X - 240, 36, 480, FLOOR_Y - 36);
+
+    // Perspective grid floor
+    ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
-    ctx.strokeStyle = "#2b3c66";
+
+    ctx.strokeStyle = "rgba(0, 229, 255, 0.16)";
+    ctx.lineWidth = 1;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(PLAYER_X + i * 48, FLOOR_Y);
+      ctx.lineTo(PLAYER_X + i * 115, H);
+      ctx.stroke();
+    }
+    for (let y = FLOOR_Y + 18; y < H; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#00e5ff";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, FLOOR_Y);
     ctx.lineTo(W, FLOOR_Y);
     ctx.stroke();
 
-    // Strike zone guides (left & right)
+    // Strike & perfect zone pads
     [-1, 1].forEach((side) => {
       const zx = side === -1 ? PLAYER_X - CONFIG.strikeMaxDist : PLAYER_X + CONFIG.strikeMinDist;
       const zw = CONFIG.strikeMaxDist - CONFIG.strikeMinDist;
-      ctx.fillStyle = "rgba(0, 229, 255, 0.08)";
-      ctx.fillRect(zx, FLOOR_Y - 12, zw, 12);
+      ctx.fillStyle = "rgba(0, 229, 255, 0.14)";
+      ctx.fillRect(zx, FLOOR_Y - 8, zw, 8);
 
       const px = side === -1 ? PLAYER_X - CONFIG.perfectMaxDist : PLAYER_X + CONFIG.perfectMinDist;
       const pw = CONFIG.perfectMaxDist - CONFIG.perfectMinDist;
-      ctx.fillStyle = "rgba(255, 204, 0, 0.22)";
-      ctx.fillRect(px, FLOOR_Y - 12, pw, 12);
+      ctx.fillStyle = "rgba(255, 204, 0, 0.45)";
+      ctx.fillRect(px, FLOOR_Y - 10, pw, 10);
     });
+  }
 
-    // Player
+  function drawPlayerRobot() {
     const hit = game.player.hitFlash > 0;
+    const bob = Math.sin(game.elapsed * 5.5) * 2.5;
     ctx.save();
-    ctx.translate(PLAYER_X, FLOOR_Y);
-    ctx.fillStyle = hit ? "#ff3b5c" : "#00e5ff";
-    ctx.fillRect(-18, -74, 36, 54); // torso
-    ctx.fillStyle = "#e8eefc";
+    ctx.translate(PLAYER_X, FLOOR_Y + bob);
+
+    ctx.fillStyle = "rgba(0, 229, 255, 0.25)";
     ctx.beginPath();
-    ctx.arc(0, -88, 15, 0, Math.PI * 2); // head
+    ctx.ellipse(0, 0, 26, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Legs
-    ctx.fillStyle = "#1d2d50";
-    ctx.fillRect(-16, -20, 12, 20);
-    ctx.fillRect(4, -20, 12, 20);
+    // Articulated legs
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-16, -24, 11, 24);
+    ctx.fillRect(5, -24, 11, 24);
 
-    // Punch arm
+    // Mecha-Guardian Torso
+    ctx.fillStyle = hit ? "#ff3b5c" : "#0ea5e9";
+    ctx.fillRect(-20, -76, 40, 52);
+
+    // Gold shoulder pauldrons
+    ctx.fillStyle = "#ffcc00";
+    ctx.fillRect(-26, -78, 10, 16);
+    ctx.fillRect(16, -78, 10, 16);
+
+    // Glowing energy core
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath();
+    ctx.arc(0, -54, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Helmet + Visor + Antenna
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(-14, -100, 28, 22);
+    ctx.fillStyle = "#00e5ff";
+    ctx.fillRect(-10, -93, 20, 6);
+    ctx.fillStyle = "#ffcc00";
+    ctx.fillRect(-2, -110, 4, 10);
+
+    // Energized Plasma Punch
     if (game.player.punchSide !== 0) {
+      const dir = game.player.punchSide;
       ctx.fillStyle = "#ffcc00";
-      const armX = game.player.punchSide === 1 ? 18 : -64;
-      ctx.fillRect(armX, -62, 46, 14);
+      ctx.fillRect(dir === 1 ? 20 : -68, -64, 48, 14);
+      ctx.fillStyle = "#00e5ff";
+      ctx.beginPath();
+      ctx.arc(dir === 1 ? 72 : -72, -57, 11, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.restore();
 
-    // Training Robots
-    for (const bot of game.bots) {
-      ctx.save();
-      ctx.translate(bot.x, bot.y);
-      ctx.fillStyle = bot.windup ? "#ffcc00" : bot.isFast ? "#ff6b35" : "#ff3b5c";
+    ctx.restore();
+  }
+
+  function drawOpponentBot(bot) {
+    const stride = Math.sin(game.elapsed * 11 + bot.bobPhase) * 4;
+    const hoverOffset = bot.type === "hover" ? -18 + Math.sin(game.elapsed * 6 + bot.bobPhase) * 6 : 0;
+    ctx.save();
+    ctx.translate(bot.x, bot.y + hoverOffset);
+
+    const bodyColor = bot.windup ? "#ffcc00" : bot.color;
+
+    if (bot.type === "bruiser") {
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(-24, -82, 48, 60);
+      ctx.fillStyle = "#1e1b4b";
+      ctx.fillRect(-20, -98, 40, 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(bot.side === 1 ? -12 : 4, -92, 8, 6);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-24, -22 + stride * 0.4, 18, 22);
+      ctx.fillRect(6, -22 - stride * 0.4, 18, 22);
+    } else if (bot.type === "scout") {
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(-14, -62, 28, 42);
+      ctx.fillStyle = "#431407";
+      ctx.fillRect(-12, -76, 24, 14);
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(bot.side === 1 ? -8 : 2, -72, 6, 5);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-14, -20 + stride, 10, 20);
+      ctx.fillRect(4, -20 - stride, 10, 20);
+    } else if (bot.type === "hover") {
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.arc(0, -48, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-12, -52, 24, 8);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(bot.side === 1 ? -8 : 2, -50, 6, 4);
+    } else {
+      ctx.fillStyle = bodyColor;
       ctx.fillRect(-17, -68, 34, 48);
       ctx.fillStyle = "#2b3c66";
       ctx.fillRect(-14, -84, 28, 16);
-      // Glowing eye
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(bot.side === 1 ? -10 : 4, -79, 6, 6);
-      // Treads
       ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-20, -20, 40, 20);
-      ctx.restore();
+      ctx.fillRect(-16, -20 + stride * 0.7, 12, 20);
+      ctx.fillRect(4, -20 - stride * 0.7, 12, 20);
     }
 
-    // Particles
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawArena();
+    drawPlayerRobot();
+
+    for (const bot of game.bots) {
+      drawOpponentBot(bot);
+    }
+
     for (const p of game.particles) {
       ctx.globalAlpha = Math.max(0, p.life * 2);
       ctx.fillStyle = p.color;
@@ -386,7 +677,6 @@
     }
     ctx.globalAlpha = 1;
 
-    // Floating texts
     ctx.font = "bold 16px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     for (const t of game.floatingTexts) {
@@ -399,7 +689,7 @@
 
   function loop(timestamp) {
     if (!game.lastTime) game.lastTime = timestamp;
-    const dt = Math.min(0.05, (timestamp - game.lastTime) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (timestamp - game.lastTime) / 1000));
     game.lastTime = timestamp;
 
     update(dt);
@@ -407,25 +697,16 @@
     requestAnimationFrame(loop);
   }
 
-  // Input handlers
   window.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
     if (key === "a" || e.key === "ArrowLeft") {
+      e.preventDefault();
       triggerPunch(-1);
     } else if (key === "d" || e.key === "ArrowRight") {
+      e.preventDefault();
       triggerPunch(1);
     } else if (key === "p") {
-      if (game.state === STATES.FIGHTING) {
-        setState(STATES.PAUSED);
-        overlayTitle.textContent = "PAUSED";
-        overlaySubtitle.textContent = "Take a breather. Press P or click Resume to continue.";
-        overlayStats.classList.add("hidden");
-        btnStart.textContent = "RESUME";
-        overlay.classList.remove("hidden");
-      } else if (game.state === STATES.PAUSED) {
-        setState(STATES.FIGHTING);
-        overlay.classList.add("hidden");
-      }
+      togglePause();
     }
   });
 
@@ -436,15 +717,38 @@
     triggerPunch(clickX < rect.width / 2 ? -1 : 1);
   });
 
-  btnStart.addEventListener("click", () => {
-    if (game.state === STATES.PAUSED) {
-      setState(STATES.FIGHTING);
-      overlay.classList.add("hidden");
-    } else {
-      resetGame();
-    }
-  });
+  if (btnStart) {
+    btnStart.addEventListener("click", () => {
+      if (game.state === STATES.PAUSED) {
+        togglePause();
+      } else {
+        resetGame();
+      }
+    });
+  }
 
+  if (btnPause) btnPause.addEventListener("click", togglePause);
+
+  if (btnBgm) {
+    btnBgm.addEventListener("click", () => {
+      game.bgmOn = !game.bgmOn;
+      btnBgm.textContent = game.bgmOn ? "BGM: ON" : "BGM: OFF";
+      if (game.bgmOn && game.state === STATES.FIGHTING) startBgm();
+      else stopBgm();
+    });
+  }
+
+  if (btnSound) {
+    btnSound.addEventListener("click", () => {
+      game.soundOn = !game.soundOn;
+      btnSound.textContent = game.soundOn ? "SFX: ON" : "SFX: OFF";
+    });
+  }
+
+  if (btnPunchLeft) btnPunchLeft.addEventListener("click", () => triggerPunch(-1));
+  if (btnPunchRight) btnPunchRight.addEventListener("click", () => triggerPunch(1));
+
+  setState(STATES.READY);
   syncHud();
   requestAnimationFrame(loop);
 })();
