@@ -116,7 +116,10 @@
   function readPlayerName() {
     try {
       const savedName = localStorage.getItem(PLAYER_NAME_KEY);
-      return savedName ? normalizePlayerName(savedName) || DEFAULT_PLAYER_NAME : DEFAULT_PLAYER_NAME;
+      if (!savedName) return DEFAULT_PLAYER_NAME;
+      const normalized = normalizePlayerName(savedName);
+      if (!normalized || normalized === "Vettaiyan") return DEFAULT_PLAYER_NAME;
+      return normalized;
     } catch {
       return DEFAULT_PLAYER_NAME;
     }
