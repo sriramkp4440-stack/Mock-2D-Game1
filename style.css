@@ -345,6 +345,16 @@ kbd {
   cursor: not-allowed;
 }
 
+.btn-danger {
+  border-color: rgba(255, 59, 92, 0.5);
+  color: var(--danger);
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: 8px;
+}
+
 .action-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;

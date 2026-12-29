@@ -42,6 +42,7 @@
         <span id="hud-wave" class="wave-text">LEVEL 1 / 15</span>
         <span id="hud-timer" class="wave-text">TIME 03:00</span>
         <button id="btn-pause" class="btn-hud" type="button" title="Pause / Resume (P / Enter)" aria-label="Pause or Resume" disabled>⏸</button>
+        <button id="btn-back" class="btn-hud" type="button" title="Back / Exit" disabled>BACK</button>
         <button id="btn-bgm" class="btn-hud" type="button" title="Toggle Background Music">BGM: ON</button>
         <button id="btn-sound" class="btn-hud" type="button" title="Toggle Sound Effects">SFX: ON</button>
       </div>
@@ -96,6 +97,16 @@
               <li><strong>Pause:</strong> Press <kbd>P</kbd>/<kbd>Enter</kbd> or the pause button. A fourth pause restarts the current level.</li>
             </ul>
             <button id="btn-instructions-back" class="btn-primary" type="button">BACK TO MENU</button>
+          </div>
+
+          <!-- Back Confirmation Panel -->
+          <div id="panel-back" class="menu-panel hidden">
+            <p class="panel-title">LEAVE CURRENT FIGHT?</p>
+            <div class="menu-secondary">
+              <button id="btn-confirm-menu" class="btn-hud" type="button">MAIN MENU</button>
+              <button id="btn-confirm-exit" class="btn-hud btn-danger" type="button">EXIT GAME</button>
+            </div>
+            <button id="btn-confirm-cancel" class="btn-hud btn-full" type="button">CANCEL</button>
           </div>
 
           <div class="menu-buttons">

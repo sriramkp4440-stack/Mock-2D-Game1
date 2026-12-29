@@ -33,6 +33,11 @@
   const panelInstructions = document.getElementById("panel-instructions");
   const levelGrid = document.getElementById("level-grid");
   const btnPause = document.getElementById("btn-pause");
+  const btnBack = document.getElementById("btn-back");
+  const panelBack = document.getElementById("panel-back");
+  const btnConfirmMenu = document.getElementById("btn-confirm-menu");
+  const btnConfirmExit = document.getElementById("btn-confirm-exit");
+  const btnConfirmCancel = document.getElementById("btn-confirm-cancel");
   const btnBgm = document.getElementById("btn-bgm");
   const btnSound = document.getElementById("btn-sound");
   const btnPunchLeft = document.getElementById("btn-punch-left");
@@ -296,6 +301,10 @@
       btnPause.title = game.pausesLeft > 0
         ? `Pause / Resume (P / Enter) — ${game.pausesLeft} left`
         : "Next pause restarts this level";
+    }
+    if (btnBack) {
+      btnBack.disabled =
+        nextState === STATES.READY || nextState === STATES.GAMEOVER || nextState === STATES.VICTORY;
     }
     if (nextState === STATES.FIGHTING) {
       startBgm();
@@ -1215,6 +1224,50 @@
   if (btnInstructionsBack) btnInstructionsBack.addEventListener("click", closeInstructions);
 
   if (btnPause) btnPause.addEventListener("click", togglePause);
+
+  if (btnBack && panelBack) {
+    btnBack.addEventListener("click", () => {
+      if (game.state !== STATES.FIGHTING && game.state !== STATES.PAUSED) return;
+      setState(STATES.PAUSED);
+      if (overlayTitle) overlayTitle.textContent = "LEAVE FIGHT?";
+      if (overlaySubtitle) overlaySubtitle.textContent = "Choose whether to return to the Main Menu or Exit Game.";
+      if (overlayStats) overlayStats.classList.add("hidden");
+      if (panelLevels) panelLevels.classList.add("hidden");
+      if (panelInstructions) panelInstructions.classList.add("hidden");
+      panelBack.classList.remove("hidden");
+      if (overlay) overlay.classList.remove("hidden");
+    });
+  }
+
+  if (btnConfirmMenu) {
+    btnConfirmMenu.addEventListener("click", () => {
+      if (panelBack) panelBack.classList.add("hidden");
+      setState(STATES.READY);
+      if (overlayTitle) overlayTitle.textContent = "TIMED PUNCH";
+      if (overlaySubtitle) {
+        overlaySubtitle.textContent =
+          "Training robots are closing in from both sides. Time your punches when they enter the strike zone!";
+      }
+      if (btnStart) btnStart.textContent = "START FIGHT";
+      if (overlayStats) overlayStats.classList.add("hidden");
+      if (overlay) overlay.classList.remove("hidden");
+    });
+  }
+
+  if (btnConfirmExit) {
+    btnConfirmExit.addEventListener("click", () => {
+      if (panelBack) panelBack.classList.add("hidden");
+      showEndScreen(false);
+    });
+  }
+
+  if (btnConfirmCancel) {
+    btnConfirmCancel.addEventListener("click", () => {
+      if (panelBack) panelBack.classList.add("hidden");
+      setState(STATES.FIGHTING);
+      if (overlay) overlay.classList.add("hidden");
+    });
+  }
 
   if (btnBgm) {
     btnBgm.addEventListener("click", () => {
